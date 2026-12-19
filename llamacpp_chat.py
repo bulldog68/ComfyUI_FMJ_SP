@@ -41,6 +41,8 @@ from comfy_api.latest import io, ui
 
 DEFAULT_SERVER = os.environ.get("LLAMACPP_SERVER", "http://127.0.0.1:9931")
 AUTO_MODEL = "(auto - modèle chargé)"
+_MAX_SHRINK_ATTEMPTS = 3   # réductions automatiques d'images si le contexte est dépassé
+_MIN_IMAGE_SIDE = 256
 
 
 # --------------------------------------------------------------------------- #
@@ -170,6 +172,37 @@ def _tensor_to_data_uri(img_tensor, max_side=1024, jpeg_quality=90):
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+class ContextExceededError(RuntimeError):
+    """Le prompt (texte + images) dépasse la fenêtre de contexte du serveur (HTTP 400)."""
+
+    def __init__(self, n_prompt, n_ctx, raw=""):
+        super().__init__(raw or f"prompt de {n_prompt} tokens > contexte de {n_ctx} tokens")
+        self.n_prompt = n_prompt
+        self.n_ctx = n_ctx
+
+
+def _context_help(n_prompt, n_ctx, max_tokens, n_images):
+    """Message d'aide (en français) quand le contexte du serveur est trop petit."""
+    needed = n_prompt + max_tokens
+    suggested = -(-needed // 4096) * 4096    # multiple de 4096 supérieur ou égal
+    lines = [
+        f"Le prompt envoyé ({n_prompt} tokens) dépasse la fenêtre de contexte du serveur llama.cpp "
+        f"({n_ctx} tokens).",
+        "Solutions :",
+        f"  1. Augmenter le contexte au lancement de llama-server : -c {suggested} au minimum "
+        f"(le prompt + la réponse), de préférence avec de la marge, par exemple -c {suggested * 2}. "
+        "Vérifiez la valeur réellement appliquée avec http://<serveur>/slots : elle peut être réduite "
+        "automatiquement pour tenir en VRAM, ou divisée entre plusieurs slots (--parallel).",
+        "  2. Raccourcir le prompt system ou le prompt.",
+    ]
+    if n_images:
+        lines.append(
+            f"  3. Réduire le nombre d'images ({n_images} envoyée(s)) ou leur taille (image_max_side) : "
+            "selon le modèle, une image coûte de quelques centaines à plus d'un millier de tokens. "
+            "Le réglage « auto_shrink_images » le fait automatiquement.")
+    return "\n".join(lines)
+
+
 def _chat_request(url, payload, timeout, has_image):
     """Appel bloquant à llama-server (exécuté dans un thread)."""
     req = urllib.request.Request(
@@ -183,6 +216,15 @@ def _chat_request(url, payload, timeout, has_image):
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
+        if e.code == 400:
+            try:
+                err = json.loads(body).get("error", {})
+            except (ValueError, AttributeError):
+                err = {}
+            if isinstance(err, dict) and (err.get("type") == "exceed_context_size_error"
+                                          or "exceeds the available context size" in str(err.get("message", ""))):
+                raise ContextExceededError(int(err.get("n_prompt_tokens") or 0),
+                                           int(err.get("n_ctx") or 0), body)
         hint = ""
         if has_image and e.code in (400, 500):
             hint = (" | Si vous envoyez une image, vérifiez que le modèle chargé est "
@@ -337,6 +379,12 @@ class LlamaCppChat(io.ComfyNode):
                                 tooltip="Phrase envoyée au LLM quand largeur et hauteur sont renseignées. "
                                         "Variables : {width} {height} {ratio} {ratio_decimal} "
                                         "{orientation} {orientation_en} {megapixels}."),
+                io.Boolean.Input("auto_shrink_images", default=True, advanced=True,
+                                 label_on="Réduire les images si contexte dépassé",
+                                 label_off="Ne pas réduire les images",
+                                 tooltip="Si le serveur refuse la requête parce que le contexte est trop "
+                                         "petit, réessaie avec des images plus petites (jusqu'à 3 essais). "
+                                         "Ne modifie jamais le texte."),
                 io.Combo.Input("size_position", options=[SIZE_IN_PROMPT, SIZE_IN_SYSTEM],
                                default=SIZE_IN_PROMPT, advanced=True,
                                tooltip="Où ajouter la phrase des dimensions : à la fin du prompt "
@@ -345,7 +393,7 @@ class LlamaCppChat(io.ComfyNode):
             outputs=[
                 io.String.Output(display_name="response"),
                 io.String.Output(display_name="reasoning"),
-                io.String.Output(display_name="vram_info"),
+                io.String.Output(display_name="info"),
             ],
         )
 
@@ -360,7 +408,7 @@ class LlamaCppChat(io.ComfyNode):
                       temperature, seed, top_p, timeout, image_max_side, max_images,
                       label_images, unload_previous=True, unload_after=False,
                       width=0, height=0, size_template=DEFAULT_SIZE_TEMPLATE,
-                      size_position=SIZE_IN_PROMPT, image=None, image_2=None, image_3=None,
+                      size_position=SIZE_IN_PROMPT, auto_shrink_images=True, image=None, image_2=None, image_3=None,
                       image_4=None) -> io.NodeOutput:
         url = server_url.rstrip("/") + "/v1/chat/completions"
 
@@ -373,10 +421,6 @@ class LlamaCppChat(io.ComfyNode):
             else:
                 user_text = f"{prompt.rstrip()}\n\n{size_text}" if prompt.strip() else size_text
 
-        messages = []
-        if system_text.strip():
-            messages.append({"role": "system", "content": system_text})
-
         # Toutes les images connectées (chacune peut être un batch), dans l'ordre 1 -> 4
         frames = []
         for img in (image, image_2, image_3, image_4):
@@ -384,20 +428,30 @@ class LlamaCppChat(io.ComfyNode):
                 frames.extend(img[i] for i in range(img.shape[0]))
         frames = frames[:max_images]
 
-        if frames:
-            content = []
-            for n, frame in enumerate(frames, start=1):
-                if label_images and len(frames) > 1:
-                    content.append({"type": "text", "text": f"Image {n} :"})
-                content.append({"type": "image_url",
-                                "image_url": {"url": _tensor_to_data_uri(frame, image_max_side)}})
-            content.append({"type": "text", "text": user_text})
-            messages.append({"role": "user", "content": content})
-        else:
-            messages.append({"role": "user", "content": user_text})
+        def build_messages(side):
+            msgs = []
+            if system_text.strip():
+                msgs.append({"role": "system", "content": system_text})
+            if frames:
+                content = []
+                for n, frame in enumerate(frames, start=1):
+                    if label_images and len(frames) > 1:
+                        content.append({"type": "text", "text": f"Image {n} :"})
+                    content.append({"type": "image_url",
+                                    "image_url": {"url": _tensor_to_data_uri(frame, side)}})
+                content.append({"type": "text", "text": user_text})
+                msgs.append({"role": "user", "content": content})
+            else:
+                msgs.append({"role": "user", "content": user_text})
+            return msgs
+
+        # Taille courante des images (0 = taille d'origine -> on part du plus grand côté réel)
+        side_now = image_max_side
+        if frames and side_now <= 0:
+            side_now = max(max(int(f.shape[0]), int(f.shape[1])) for f in frames)
 
         payload = {
-            "messages": messages,
+            "messages": build_messages(side_now if frames else 0),
             "max_tokens": max_tokens,
             "temperature": temperature,
             "top_p": top_p,
@@ -421,9 +475,27 @@ class LlamaCppChat(io.ComfyNode):
             _last_model[server] = model
 
         try:
-            # Appel réseau dans un thread : ne bloque pas la boucle asyncio de ComfyUI
-            data = await asyncio.to_thread(
-                _chat_request, url, payload, timeout, bool(frames))
+            attempt = 0
+            while True:
+                try:
+                    # Appel réseau dans un thread : ne bloque pas la boucle asyncio de ComfyUI
+                    data = await asyncio.to_thread(
+                        _chat_request, url, payload, timeout, bool(frames))
+                    break
+                except ContextExceededError as e:
+                    can_shrink = (frames and auto_shrink_images and attempt < _MAX_SHRINK_ATTEMPTS
+                                  and side_now > _MIN_IMAGE_SIDE)
+                    if not can_shrink:
+                        raise RuntimeError(
+                            _context_help(e.n_prompt, e.n_ctx, max_tokens, len(frames))) from None
+                    # Les tokens d'image croissent avec la surface : on réduit le côté en proportion
+                    ratio = (0.9 * e.n_ctx / e.n_prompt) if e.n_prompt and e.n_ctx else 0.5
+                    factor = min(0.8, max(0.4, ratio ** 0.5))
+                    side_now = max(_MIN_IMAGE_SIDE, int(side_now * factor))
+                    attempt += 1
+                    payload["messages"] = build_messages(side_now)
+                    info.append(f"🖼️ Contexte du serveur insuffisant ({e.n_prompt} > {e.n_ctx} tokens) : "
+                                f"nouvel essai avec des images de {side_now} px max (essai {attempt}).")
         finally:
             # Vider la VRAM après la génération (même si la requête a échoué)
             if unload_after:
@@ -437,7 +509,7 @@ class LlamaCppChat(io.ComfyNode):
         reasoning = (message.get("reasoning_content")
                      or message.get("reasoning") or "").strip()
 
-        vram_info = "\n".join(info)
-        if vram_info:
-            print(f"[llama.cpp Chat] {vram_info}")
-        return io.NodeOutput(text, reasoning, vram_info, ui=ui.PreviewText(text))
+        info_text = "\n".join(info)
+        if info_text:
+            print(f"[llama.cpp Chat] {info_text}")
+        return io.NodeOutput(text, reasoning, info_text, ui=ui.PreviewText(text))
