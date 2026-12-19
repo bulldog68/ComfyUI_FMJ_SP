@@ -27,6 +27,7 @@ Mêmes fonctions que FMJ-Speed-Prompt (disabled / random / increment / decrement
 ## 🦙 Nouveau : FMJ-llama.cpp Chat (catégorie `🌀FMJ/LLM`)
 
 Un nœud qui envoie un prompt (et éventuellement une image) à un **`llama-server`** (llama.cpp) via son API compatible OpenAI.
+Installer en suivant les indication du depot: https://github.com/ggml-org/llama-install.sh
 
 - Liste déroulante des modèles (`/v1/models`, compatible llama-swap), touche **R** pour rafraîchir
 - Jusqu'à **4 entrées image** pour les modèles multimodaux (`llama-server ... --mmproj ...`), numérotées « Image 1 : », « Image 2 : »… dans la requête
