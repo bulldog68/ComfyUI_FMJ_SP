@@ -1,0 +1,443 @@
+"""
+FMJ — Node ComfyUI -> llama.cpp (llama-server) — schéma V3 (comfy_api.latest)
+
+Fonctions :
+  - Entrées width / height : le ratio de l'image à générer est calculé et transmis au LLM
+  - Déchargement du modèle de la VRAM (au changement de modèle / après génération)
+  - Jusqu'à 4 entrées image (modèles multimodaux, llama-server lancé avec --mmproj)
+  - Liste déroulante des modèles (GET /v1/models)
+  - Prompt system, prompt et tous les réglages sont des widgets qui acceptent
+    aussi une connexion (tirer un lien depuis un autre node sur le widget)
+  - Seed avec "control after generate" (fixed / increment / randomize)
+  - Réglages rarement utilisés placés sous le bouton "Advanced"
+  - Aperçu du texte généré directement dans le node (ui.PreviewText)
+  - execute asynchrone : l'appel réseau ne bloque pas le serveur ComfyUI
+
+Installation :
+  Fait partie du dépôt ComfyUI_FMJ_SP (enregistré dans __init__.py).
+  Le node apparaît dans : 🌀FMJ > LLM > 🦙 FMJ-llama.cpp Chat
+  Nécessite une version récente de ComfyUI (module comfy_api.latest).
+
+Liste des modèles :
+  Récupérée via GET {serveur}/v1/models au chargement de ComfyUI (et à chaque
+  rafraîchissement des nodes avec la touche "R"). Le serveur interrogé est
+  DEFAULT_SERVER ci-dessous, ou la variable d'environnement LLAMACPP_SERVER.
+"""
+
+import asyncio
+import base64
+import io as _io
+import json
+import math
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+
+import numpy as np
+from PIL import Image
+
+from comfy_api.latest import io, ui
+
+DEFAULT_SERVER = os.environ.get("LLAMACPP_SERVER", "http://127.0.0.1:9931")
+AUTO_MODEL = "(auto - modèle chargé)"
+
+
+# --------------------------------------------------------------------------- #
+# Utilitaires (indépendants de ComfyUI)
+# --------------------------------------------------------------------------- #
+def _fetch_models(server_url, timeout=2):
+    """Liste des modèles exposés par le serveur ([] si injoignable)."""
+    try:
+        req = urllib.request.Request(server_url.rstrip("/") + "/v1/models")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return [m["id"] for m in data.get("data", []) if "id" in m]
+    except Exception:
+        return []
+
+
+# --------------------------------------------------------------------------- #
+# Déchargement des modèles (libération de la VRAM)
+# --------------------------------------------------------------------------- #
+# Dernier modèle demandé, par serveur : sert à décharger l'ancien quand on change de modèle.
+_last_model = {}
+
+
+def _http(method, url, payload=None, timeout=10):
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    headers = {"Content-Type": "application/json"} if data is not None else {}
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        body = resp.read().decode("utf-8", errors="replace")
+    try:
+        return json.loads(body) if body.strip() else {}
+    except ValueError:
+        return {}
+
+
+def _router_entries(server):
+    """Modèles d'un llama-server en mode routeur (GET /models avec un statut), sinon None."""
+    try:
+        data = _http("GET", server + "/models", timeout=5)
+    except Exception:
+        return None
+    entries = data.get("data") if isinstance(data, dict) else None
+    if not isinstance(entries, list) or not entries:
+        return None
+    for e in entries:
+        if not (isinstance(e, dict) and isinstance(e.get("id"), str)
+                and isinstance(e.get("status"), dict) and isinstance(e["status"].get("value"), str)):
+            return None  # liste OpenAI classique (llama-server mono-modèle, llama-swap...)
+    return entries
+
+
+def _unload(server, only=None, except_model=None, timeout=60):
+    """
+    Décharge des modèles de la VRAM. Retourne un texte d'état ("" si rien à faire).
+      - llama-server en mode routeur : POST /models/unload pour chaque modèle chargé
+      - llama-swap                   : POST /api/models/unload[/<modèle>] (ou GET /unload, anciennes versions)
+      - llama-server mono-modèle     : impossible (le modèle reste chargé tant que le serveur tourne)
+    only         : ne décharger que ce modèle
+    except_model : décharger tous les modèles chargés sauf celui-ci
+    """
+    server = server.rstrip("/")
+
+    # 1) llama-server, mode routeur
+    entries = _router_entries(server)
+    if entries is not None:
+        targets = [e["id"] for e in entries if e["status"]["value"] in ("loaded", "loading")]
+        if except_model:
+            targets = [t for t in targets if t != except_model]
+        elif only:
+            targets = [t for t in targets if t == only]
+        done, errors = [], []
+        for t in targets:
+            try:
+                _http("POST", server + "/models/unload", {"model": t}, timeout=timeout)
+                done.append(t)
+            except Exception as e:
+                errors.append(f"{t} ({e})")
+        out = []
+        if done:
+            out.append("déchargé : " + ", ".join(done))
+        if errors:
+            out.append("échec : " + ", ".join(errors))
+        return " | ".join(out)
+
+    # 2) llama-swap
+    if except_model and not only:
+        return ""  # llama-swap remplace lui-même le modèle actif lors d'un changement
+    try:
+        if only:
+            _http("POST", f"{server}/api/models/unload/{urllib.parse.quote(only, safe='')}",
+                  {}, timeout=timeout)
+            return f"déchargé : {only}"
+        _http("POST", server + "/api/models/unload", {}, timeout=timeout)
+        return "tous les modèles déchargés (llama-swap)"
+    except urllib.error.HTTPError as e:
+        if e.code not in (404, 405):
+            return f"échec du déchargement (HTTP {e.code})"
+    except Exception as e:
+        return f"échec du déchargement ({e})"
+
+    # anciennes versions de llama-swap : GET /unload (tous les modèles)
+    if not only:
+        try:
+            _http("GET", server + "/unload", timeout=timeout)
+            return "tous les modèles déchargés (llama-swap)"
+        except Exception:
+            pass
+
+    return ("⚠️ ce serveur ne permet pas de décharger le modèle (llama-server mono-modèle). "
+            "Utilisez le mode routeur de llama-server (sans --model) ou llama-swap.")
+
+
+def _tensor_to_data_uri(img_tensor, max_side=1024, jpeg_quality=90):
+    """Tenseur ComfyUI [H, W, C] (float 0..1) -> data URI JPEG."""
+    arr = np.clip(255.0 * img_tensor.cpu().numpy(), 0, 255).astype(np.uint8)
+    pil = Image.fromarray(arr)
+    if pil.mode != "RGB":
+        pil = pil.convert("RGB")
+
+    if max_side > 0 and max(pil.size) > max_side:
+        scale = max_side / max(pil.size)
+        pil = pil.resize((max(1, int(pil.width * scale)),
+                          max(1, int(pil.height * scale))), Image.LANCZOS)
+
+    buf = _io.BytesIO()
+    pil.save(buf, format="JPEG", quality=jpeg_quality)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def _chat_request(url, payload, timeout, has_image):
+    """Appel bloquant à llama-server (exécuté dans un thread)."""
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        hint = ""
+        if has_image and e.code in (400, 500):
+            hint = (" | Si vous envoyez une image, vérifiez que le modèle chargé est "
+                    "multimodal et que llama-server a été lancé avec --mmproj.")
+        raise RuntimeError(f"llama-server HTTP {e.code} : {body}{hint}")
+    except urllib.error.URLError as e:
+        raise RuntimeError(
+            f"Impossible de joindre {url} ({e.reason}). "
+            "Vérifiez que llama-server tourne et que l'URL/port sont corrects."
+        )
+
+
+# --------------------------------------------------------------------------- #
+# Node V3
+# --------------------------------------------------------------------------- #
+
+# --------------------------------------------------------------------------- #
+# Dimensions de l'image à générer -> ratio communiqué au LLM
+# --------------------------------------------------------------------------- #
+SIZE_IN_PROMPT = "prompt utilisateur"
+SIZE_IN_SYSTEM = "prompt system"
+DEFAULT_SIZE_TEMPLATE = ("Dimensions de l'image à générer : {width} × {height} px, "
+                         "ratio {ratio}, largeur/hauteur = {ratio_decimal}, format {orientation}.")
+
+# Ratios courants (paysage + portrait), pour indiquer le plus proche quand le ratio exact est atypique
+_STANDARD = [(1, 1), (5, 4), (4, 3), (3, 2), (8, 5), (16, 9), (2, 1), (21, 9), (32, 9), (3, 1)]
+_STANDARD = _STANDARD + [(b, a) for a, b in _STANDARD if a != b]
+
+
+def _describe_size(width, height):
+    """Ratio et orientation pour des dimensions en pixels (width, height > 0)."""
+    w, h = int(width), int(height)
+    g = math.gcd(w, h)
+    rw, rh = w // g, h // g
+    value = w / h
+
+    # ratio standard le plus proche (écart relatif)
+    std = min(_STANDARD, key=lambda ab: abs(math.log(value / (ab[0] / ab[1]))))
+    std_label = f"{std[0]}:{std[1]}"
+    std_gap = abs(value / (std[0] / std[1]) - 1)
+
+    reduced_std = {(a // math.gcd(a, b), b // math.gcd(a, b)) for a, b in _STANDARD}
+    if (rw, rh) in reduced_std:
+        ratio = f"{rw}:{rh}"                                   # ex. 16:9
+    elif rw <= 32 and rh <= 32:
+        ratio = f"{rw}:{rh}" + (f" (≈ {std_label})" if std_gap <= 0.03 else "")
+    elif std_gap <= 0.03:
+        ratio = f"≈ {std_label}"
+    else:
+        ratio = f"{value:.2f}:1"
+
+    if abs(w - h) <= 0.01 * max(w, h):
+        orientation, orientation_en = "carré", "square"
+    elif w > h:
+        orientation, orientation_en = "paysage", "landscape"
+    else:
+        orientation, orientation_en = "portrait", "portrait"
+
+    return {"width": w, "height": h, "ratio": ratio, "ratio_decimal": f"{value:.2f}",
+            "orientation": orientation, "orientation_en": orientation_en,
+            "megapixels": f"{w * h / 1_000_000:.2f}"}
+
+
+class _SafeDict(dict):
+    def __missing__(self, key):
+        return "{" + key + "}"   # placeholder inconnu : laissé tel quel
+
+
+def _size_sentence(width, height, template):
+    """Phrase décrivant les dimensions (vide si width/height ne sont pas tous deux > 0)."""
+    try:
+        w, h = int(width or 0), int(height or 0)
+    except (TypeError, ValueError):
+        return ""
+    if w <= 0 or h <= 0:
+        return ""
+    info = _describe_size(w, h)
+    try:
+        return (template or DEFAULT_SIZE_TEMPLATE).format_map(_SafeDict(info)).strip()
+    except (ValueError, IndexError, KeyError, AttributeError):
+        return DEFAULT_SIZE_TEMPLATE.format_map(info)   # gabarit invalide (accolade isolée...)
+
+
+class LlamaCppChat(io.ComfyNode):
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        models = [AUTO_MODEL] + _fetch_models(DEFAULT_SERVER)
+        return io.Schema(
+            node_id="FMJ_LlamaCppChat",
+            display_name="🦙 FMJ-llama.cpp Chat",
+            category="🌀FMJ/LLM",
+            description=("Envoie un prompt (et éventuellement jusqu'à 4 images) à un "
+                         "llama-server via l'API compatible OpenAI."),
+            search_aliases=["llama", "llamacpp", "llama.cpp", "llm", "gguf", "vision", "chat"],
+            inputs=[
+                io.String.Input("server_url", default=DEFAULT_SERVER,
+                                tooltip="Adresse de llama-server (ou llama-swap)."),
+                io.Combo.Input("model", options=models, default=models[0],
+                               tooltip="Modèle à utiliser. « auto » = modèle chargé "
+                                       "par le serveur. Touche R pour rafraîchir la liste."),
+                io.String.Input("prompt", multiline=True, default="",
+                                tooltip="Message de l'utilisateur."),
+                io.String.Input("system_prompt", multiline=True,
+                                default="Réponds en français.",
+                                tooltip="Prompt system. Peut aussi être connecté "
+                                        "depuis un autre node."),
+                io.Image.Input("image", optional=True,
+                               tooltip="Image 1 à analyser (modèle multimodal requis)."),
+                io.Image.Input("image_2", optional=True, tooltip="Image 2 (facultative)."),
+                io.Image.Input("image_3", optional=True, tooltip="Image 3 (facultative)."),
+                io.Image.Input("image_4", optional=True, tooltip="Image 4 (facultative)."),
+                io.Int.Input("max_tokens", default=512, min=1, max=32768,
+                             tooltip="Longueur maximale de la réponse (réflexion incluse "
+                                     "pour les modèles « reasoning »)."),
+                io.Float.Input("temperature", default=0.7, min=0.0, max=2.0, step=0.05),
+                io.Int.Input("seed", default=0, min=0, max=0xFFFFFFFF,
+                             control_after_generate=io.ControlAfterGenerate.randomize,
+                             tooltip="Graine de génération."),
+                # --- Réglages avancés (masqués derrière le bouton « Advanced ») ---
+                io.Float.Input("top_p", default=0.95, min=0.0, max=1.0, step=0.01,
+                               advanced=True),
+                io.Int.Input("timeout", default=300, min=5, max=3600, advanced=True,
+                             tooltip="Délai maximum d'attente, en secondes."),
+                io.Int.Input("image_max_side", default=1024, min=0, max=4096, step=64,
+                             advanced=True,
+                             tooltip="Plus grand côté de l'image avant envoi. "
+                                     "0 = pas de redimensionnement."),
+                io.Int.Input("max_images", default=4, min=1, max=16, advanced=True,
+                             tooltip="Nombre total max d'images envoyées (toutes entrées "
+                                     "et batchs confondus)."),
+                io.Boolean.Input("label_images", default=True, advanced=True,
+                                 tooltip="Avec plusieurs images, ajoute « Image 1 : », "
+                                         "« Image 2 : »… avant chacune pour pouvoir y faire "
+                                         "référence dans le prompt."),
+                io.Boolean.Input("unload_previous", default=True,
+                                 label_on="Décharger l'ancien modèle", label_off="Garder l'ancien modèle",
+                                 tooltip="Quand vous changez de modèle, décharge l'ancien de la VRAM "
+                                         "avant de charger le nouveau (llama-server en mode routeur "
+                                         "ou llama-swap)."),
+                io.Boolean.Input("unload_after", default=False,
+                                 label_on="Vider la VRAM après", label_off="Garder en VRAM",
+                                 tooltip="Décharge le modèle de la VRAM dès que la réponse est reçue, "
+                                         "pour laisser toute la place aux modèles d'image. Le modèle "
+                                         "est rechargé automatiquement à la prochaine exécution."),
+                io.Int.Input("width", default=0, min=0, max=16384, step=1,
+                             tooltip="Largeur (px) de l'image à générer. Avec la hauteur, le ratio est "
+                                     "calculé et transmis au LLM. 0 = non utilisée."),
+                io.Int.Input("height", default=0, min=0, max=16384, step=1,
+                             tooltip="Hauteur (px) de l'image à générer. 0 = non utilisée."),
+                io.String.Input("size_template", multiline=True, default=DEFAULT_SIZE_TEMPLATE,
+                                advanced=True,
+                                tooltip="Phrase envoyée au LLM quand largeur et hauteur sont renseignées. "
+                                        "Variables : {width} {height} {ratio} {ratio_decimal} "
+                                        "{orientation} {orientation_en} {megapixels}."),
+                io.Combo.Input("size_position", options=[SIZE_IN_PROMPT, SIZE_IN_SYSTEM],
+                               default=SIZE_IN_PROMPT, advanced=True,
+                               tooltip="Où ajouter la phrase des dimensions : à la fin du prompt "
+                                       "utilisateur ou à la fin du prompt system."),
+            ],
+            outputs=[
+                io.String.Output(display_name="response"),
+                io.String.Output(display_name="reasoning"),
+                io.String.Output(display_name="vram_info"),
+            ],
+        )
+
+    @classmethod
+    def validate_inputs(cls, model) -> bool:
+        # La liste peut être périmée (serveur lancé après ComfyUI, modèle ajouté...) :
+        # n'importe quel nom de modèle est accepté.
+        return True
+
+    @classmethod
+    async def execute(cls, server_url, model, prompt, system_prompt, max_tokens,
+                      temperature, seed, top_p, timeout, image_max_side, max_images,
+                      label_images, unload_previous=True, unload_after=False,
+                      width=0, height=0, size_template=DEFAULT_SIZE_TEMPLATE,
+                      size_position=SIZE_IN_PROMPT, image=None, image_2=None, image_3=None,
+                      image_4=None) -> io.NodeOutput:
+        url = server_url.rstrip("/") + "/v1/chat/completions"
+
+        # Dimensions de l'image à générer : phrase (avec le ratio calculé) ajoutée au prompt
+        system_text, user_text = system_prompt or "", prompt
+        size_text = _size_sentence(width, height, size_template)
+        if size_text:
+            if size_position == SIZE_IN_SYSTEM:
+                system_text = f"{system_text.rstrip()}\n\n{size_text}" if system_text.strip() else size_text
+            else:
+                user_text = f"{prompt.rstrip()}\n\n{size_text}" if prompt.strip() else size_text
+
+        messages = []
+        if system_text.strip():
+            messages.append({"role": "system", "content": system_text})
+
+        # Toutes les images connectées (chacune peut être un batch), dans l'ordre 1 -> 4
+        frames = []
+        for img in (image, image_2, image_3, image_4):
+            if img is not None:
+                frames.extend(img[i] for i in range(img.shape[0]))
+        frames = frames[:max_images]
+
+        if frames:
+            content = []
+            for n, frame in enumerate(frames, start=1):
+                if label_images and len(frames) > 1:
+                    content.append({"type": "text", "text": f"Image {n} :"})
+                content.append({"type": "image_url",
+                                "image_url": {"url": _tensor_to_data_uri(frame, image_max_side)}})
+            content.append({"type": "text", "text": user_text})
+            messages.append({"role": "user", "content": content})
+        else:
+            messages.append({"role": "user", "content": user_text})
+
+        payload = {
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+            "top_p": top_p,
+            "seed": seed,
+            "stream": False,
+        }
+        if model and model != AUTO_MODEL:
+            payload["model"] = model
+
+        info = []
+        server = server_url.rstrip("/")
+        specific_model = bool(model) and model != AUTO_MODEL
+
+        # Changement de modèle : on libère la VRAM de l'ancien avant de charger le nouveau
+        if unload_previous and specific_model and _last_model.get(server) != model:
+            result = await asyncio.to_thread(
+                _unload, server, _last_model.get(server), model)
+            if result:
+                info.append(f"🔄 Changement de modèle : {result}")
+        if specific_model:
+            _last_model[server] = model
+
+        try:
+            # Appel réseau dans un thread : ne bloque pas la boucle asyncio de ComfyUI
+            data = await asyncio.to_thread(
+                _chat_request, url, payload, timeout, bool(frames))
+        finally:
+            # Vider la VRAM après la génération (même si la requête a échoué)
+            if unload_after:
+                result = await asyncio.to_thread(_unload, server)
+                _last_model.pop(server, None)
+                info.append(f"🧹 VRAM vidée après génération : {result or 'aucun modèle chargé'}")
+
+        message = data["choices"][0]["message"]
+        text = (message.get("content") or "").strip()
+        # gpt-oss et autres modèles « reasoning » : la réflexion est séparée
+        reasoning = (message.get("reasoning_content")
+                     or message.get("reasoning") or "").strip()
+
+        vram_info = "\n".join(info)
+        if vram_info:
+            print(f"[llama.cpp Chat] {vram_info}")
+        return io.NodeOutput(text, reasoning, vram_info, ui=ui.PreviewText(text))
