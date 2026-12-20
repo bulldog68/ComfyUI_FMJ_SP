@@ -3,6 +3,7 @@ FMJ — Node ComfyUI -> llama.cpp (llama-server) — schéma V3 (comfy_api.lates
 
 Fonctions :
   - Entrées width / height : le ratio de l'image à générer est calculé et transmis au LLM
+  - Interrupteur « Réflexion désactivée » (reasoning / thinking)
   - Déchargement du modèle de la VRAM (au changement de modèle / après génération)
   - Jusqu'à 4 entrées image (modèles multimodaux, llama-server lancé avec --mmproj)
   - Liste déroulante des modèles (GET /v1/models)
@@ -154,6 +155,30 @@ def _unload(server, only=None, except_model=None, timeout=60):
 
     return ("⚠️ ce serveur ne permet pas de décharger le modèle (llama-server mono-modèle). "
             "Utilisez le mode routeur de llama-server (sans --model) ou llama-swap.")
+
+
+# --------------------------------------------------------------------------- #
+# Réflexion (reasoning / thinking)
+# --------------------------------------------------------------------------- #
+def _loaded_model_name(server):
+    """Nom du modèle chargé, quand le serveur n'en expose qu'un seul (GET /v1/models)."""
+    names = _fetch_models(server, timeout=3)
+    return names[0] if len(names) == 1 else None
+
+
+def _reasoning_off_fields(model_name):
+    """
+    Champs de requête qui demandent à llama-server de ne pas « réfléchir » avant de répondre.
+      - chat_template_kwargs.enable_thinking = false : gabarits de type Qwen, etc.
+      - thinking_budget_tokens = 0                   : plafond de tokens de réflexion
+    gpt-oss ne peut pas désactiver sa réflexion : on demande son niveau le plus bas (« low »).
+    Les serveurs ignorent les champs qu'ils ne connaissent pas.
+    """
+    fields = {"chat_template_kwargs": {"enable_thinking": False}, "thinking_budget_tokens": 0}
+    if model_name and "gpt-oss" in model_name.lower():
+        fields["chat_template_kwargs"]["reasoning_effort"] = "low"
+        fields["reasoning_effort"] = "low"
+    return fields
 
 
 def _tensor_to_data_uri(img_tensor, max_side=1024, jpeg_quality=90):
@@ -517,6 +542,13 @@ class LlamaCppChat(io.ComfyNode):
                                  tooltip="Décharge le modèle de la VRAM dès que la réponse est reçue, "
                                          "pour laisser toute la place aux modèles d'image. Le modèle "
                                          "est rechargé automatiquement à la prochaine exécution."),
+                io.Boolean.Input("disable_reasoning", default=False,
+                                 label_on="Réflexion désactivée", label_off="Réflexion selon le modèle",
+                                 tooltip="Demande au modèle de répondre directement, sans phase de réflexion "
+                                         "(plus rapide, aucun token dépensé en réflexion). Fonctionne avec les "
+                                         "modèles dont le gabarit le permet (famille Qwen, etc.) ; gpt-oss ne "
+                                         "peut pas la désactiver (niveau « low » demandé). Si le modèle réfléchit "
+                                         "quand même, lancez llama-server avec --reasoning off."),
                 io.Int.Input("width", default=0, min=0, max=16384, step=1,
                              tooltip="Largeur (px) de l'image à générer. Avec la hauteur, le ratio est "
                                      "calculé et transmis au LLM. 0 = non utilisée."),
@@ -571,7 +603,8 @@ class LlamaCppChat(io.ComfyNode):
                       label_images, unload_previous=True, unload_after=False,
                       width=0, height=0, size_template=DEFAULT_SIZE_TEMPLATE,
                       size_position=SIZE_IN_PROMPT, auto_shrink_images=True,
-                      repeat_penalty=1.0, dry_multiplier=0.8, detect_repetition=True, image=None, image_2=None, image_3=None,
+                      repeat_penalty=1.0, dry_multiplier=0.8, detect_repetition=True,
+                      disable_reasoning=False, image=None, image_2=None, image_3=None,
                       image_4=None) -> io.NodeOutput:
         url = server_url.rstrip("/") + "/v1/chat/completions"
 
@@ -633,6 +666,15 @@ class LlamaCppChat(io.ComfyNode):
         server = server_url.rstrip("/")
         specific_model = bool(model) and model != AUTO_MODEL
 
+        # Désactivation de la réflexion
+        reasoning_name = None
+        if disable_reasoning:
+            reasoning_name = model if specific_model else await asyncio.to_thread(_loaded_model_name, server)
+            payload.update(_reasoning_off_fields(reasoning_name))
+            if reasoning_name and "gpt-oss" in reasoning_name.lower():
+                info.append("ℹ️ gpt-oss ne peut pas désactiver sa réflexion : le niveau « low » (le plus bas) "
+                            "est demandé.")
+
         # Changement de modèle : on libère la VRAM de l'ancien avant de charger le nouveau
         if unload_previous and specific_model and _last_model.get(server) != model:
             result = await asyncio.to_thread(
@@ -693,6 +735,13 @@ class LlamaCppChat(io.ComfyNode):
 
         text = (result["content"] or "").strip()
         reasoning = (result["reasoning"] or "").strip()
+
+        if (disable_reasoning and reasoning
+                and not (reasoning_name and "gpt-oss" in reasoning_name.lower())):
+            info.append(
+                f"⚠️ Le modèle a produit une réflexion ({len(reasoning)} caractères) malgré « Réflexion "
+                "désactivée » : ce modèle ou cette version de llama-server ignore la demande par requête. "
+                "Relancez llama-server avec --reasoning off (ou --reasoning-budget 0).")
 
         if result["looped"]:
             info.append(
