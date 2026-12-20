@@ -43,6 +43,7 @@ DEFAULT_SERVER = os.environ.get("LLAMACPP_SERVER", "http://127.0.0.1:9931")
 AUTO_MODEL = "(auto - modèle chargé)"
 _MAX_SHRINK_ATTEMPTS = 3   # réductions automatiques d'images si le contexte est dépassé
 _MIN_IMAGE_SIDE = 256
+_MAX_LOOP_RETRIES = 2      # nouveaux essais si le modèle tourne en boucle (répétition)
 
 
 # --------------------------------------------------------------------------- #
@@ -203,8 +204,104 @@ def _context_help(n_prompt, n_ctx, max_tokens, n_images):
     return "\n".join(lines)
 
 
-def _chat_request(url, payload, timeout, has_image):
-    """Appel bloquant à llama-server (exécuté dans un thread)."""
+# --------------------------------------------------------------------------- #
+# Détection des boucles de répétition
+# --------------------------------------------------------------------------- #
+def _find_loop_start(text, window=200, repeats=4, horizon=8000):
+    """
+    Index où commence une boucle de répétition à la fin du texte, ou -1 s'il n'y en a pas.
+    Il y a boucle quand les `window` derniers caractères réapparaissent au moins `repeats` fois
+    dans les `horizon` derniers caractères (une phrase ou un bloc répété sans fin).
+    """
+    if len(text) < window * repeats:
+        return -1
+    tail = text[-window:]
+    if text[-horizon:].count(tail) < repeats:
+        return -1
+    return text.find(tail)   # première apparition du bloc répété
+
+
+def _finalize(result, detect):
+    """Complète le résultat : repère une boucle éventuelle et coupe le texte avant la répétition."""
+    result.setdefault("looped", False)
+    result.setdefault("loop_where", "")
+    if detect and not result["looped"]:
+        for key, label in (("content", "réponse"), ("reasoning", "réflexion")):
+            if _find_loop_start(result[key]) >= 0:
+                result["looped"], result["loop_where"] = True, label
+                break
+    if result["looped"]:
+        key = "content" if result["loop_where"] == "réponse" else "reasoning"
+        start = _find_loop_start(result[key])
+        result["loop_chars"] = len(result[key])
+        if start >= 0:
+            result[key] = result[key][:start].rstrip()
+    return result
+
+
+def _read_response(resp, detect):
+    """Lit la réponse de llama-server : flux SSE (interrompu dès qu'une boucle est détectée) ou JSON."""
+    if "text/event-stream" not in (resp.headers.get("Content-Type") or ""):
+        data = json.loads(resp.read().decode("utf-8"))
+        choice = data["choices"][0]
+        message = choice.get("message") or {}
+        return _finalize({
+            "content": message.get("content") or "",
+            # gpt-oss et autres modèles « reasoning » : la réflexion est séparée
+            "reasoning": message.get("reasoning_content") or message.get("reasoning") or "",
+            "finish_reason": choice.get("finish_reason"),
+        }, detect)
+
+    content = reasoning = ""
+    finish, looped, where = None, False, ""
+    seen_c = seen_r = 0
+    for raw in resp:
+        line = raw.decode("utf-8", errors="replace").strip()
+        if not line.startswith("data:"):
+            continue
+        chunk = line[5:].strip()
+        if chunk == "[DONE]":
+            break
+        try:
+            obj = json.loads(chunk)
+        except ValueError:
+            continue
+        if isinstance(obj, dict) and obj.get("error") and not obj.get("choices"):
+            raise RuntimeError(f"llama-server : {obj['error']}")
+        choices = obj.get("choices") or [] if isinstance(obj, dict) else []
+        if not choices:
+            continue
+        choice = choices[0]
+        delta = choice.get("delta") or {}
+        content += delta.get("content") or ""
+        reasoning += delta.get("reasoning_content") or delta.get("reasoning") or ""
+        if choice.get("finish_reason"):
+            finish = choice["finish_reason"]
+        if detect:
+            if len(content) - seen_c >= 100:
+                seen_c = len(content)
+                if _find_loop_start(content) >= 0:
+                    looped, where = True, "réponse"
+                    break   # on ferme la connexion : le serveur arrête la génération
+            if len(reasoning) - seen_r >= 100:
+                seen_r = len(reasoning)
+                if _find_loop_start(reasoning) >= 0:
+                    looped, where = True, "réflexion"
+                    break
+    return _finalize({"content": content, "reasoning": reasoning, "finish_reason": finish,
+                      "looped": looped, "loop_where": where}, detect)
+
+
+def _escalate(payload, attempt):
+    """Durcit l'anti-répétition pour un nouvel essai (nouvelle graine, pénalités plus fortes)."""
+    payload["seed"] = (int(payload.get("seed", 0)) + 7919 * attempt) % 0xFFFFFFFF
+    payload["repeat_penalty"] = round(max(payload.get("repeat_penalty", 1.0), 1.05 + 0.05 * attempt), 2)
+    payload["dry_multiplier"] = round(max(payload.get("dry_multiplier", 0.0), 0.8 + 0.4 * (attempt - 1)), 2)
+    return payload
+
+
+def _chat_request(url, payload, timeout, has_image, detect_repetition=False):
+    """Appel bloquant à llama-server (exécuté dans un thread). Retourne un dict normalisé."""
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -213,7 +310,7 @@ def _chat_request(url, payload, timeout, has_image):
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+            return _read_response(resp, detect_repetition)
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
         if e.code == 400:
@@ -379,6 +476,20 @@ class LlamaCppChat(io.ComfyNode):
                                 tooltip="Phrase envoyée au LLM quand largeur et hauteur sont renseignées. "
                                         "Variables : {width} {height} {ratio} {ratio_decimal} "
                                         "{orientation} {orientation_en} {megapixels}."),
+                io.Float.Input("repeat_penalty", default=1.0, min=1.0, max=2.0, step=0.01, advanced=True,
+                               tooltip="Pénalité de répétition de llama.cpp (1.0 = désactivée). "
+                                       "1.05 à 1.2 limite les boucles ; trop haut dégrade le texte "
+                                       "(et le JSON)."),
+                io.Float.Input("dry_multiplier", default=0.8, min=0.0, max=5.0, step=0.05, advanced=True,
+                               tooltip="Sampler DRY de llama.cpp contre les phrases répétées en boucle "
+                                       "(0 = désactivé, 0.8 = valeur recommandée). Il épargne la "
+                                       "structure du JSON (guillemets, deux-points, retours à la ligne)."),
+                io.Boolean.Input("detect_repetition", default=True, advanced=True,
+                                 label_on="Couper les boucles de répétition",
+                                 label_off="Ne pas surveiller",
+                                 tooltip="Surveille la génération en direct : si le modèle répète le même "
+                                         "bloc en boucle, la génération est arrêtée tout de suite et "
+                                         "relancée (2 fois max) avec une anti-répétition plus forte."),
                 io.Boolean.Input("auto_shrink_images", default=True, advanced=True,
                                  label_on="Réduire les images si contexte dépassé",
                                  label_off="Ne pas réduire les images",
@@ -408,7 +519,8 @@ class LlamaCppChat(io.ComfyNode):
                       temperature, seed, top_p, timeout, image_max_side, max_images,
                       label_images, unload_previous=True, unload_after=False,
                       width=0, height=0, size_template=DEFAULT_SIZE_TEMPLATE,
-                      size_position=SIZE_IN_PROMPT, auto_shrink_images=True, image=None, image_2=None, image_3=None,
+                      size_position=SIZE_IN_PROMPT, auto_shrink_images=True,
+                      repeat_penalty=1.0, dry_multiplier=0.8, detect_repetition=True, image=None, image_2=None, image_3=None,
                       image_4=None) -> io.NodeOutput:
         url = server_url.rstrip("/") + "/v1/chat/completions"
 
@@ -456,8 +568,13 @@ class LlamaCppChat(io.ComfyNode):
             "temperature": temperature,
             "top_p": top_p,
             "seed": seed,
-            "stream": False,
+            # En flux (SSE), une boucle de répétition peut être coupée dès qu'elle apparaît
+            "stream": bool(detect_repetition),
         }
+        if repeat_penalty and repeat_penalty > 1.0:
+            payload["repeat_penalty"] = repeat_penalty
+        if dry_multiplier and dry_multiplier > 0:
+            payload["dry_multiplier"] = dry_multiplier
         if model and model != AUTO_MODEL:
             payload["model"] = model
 
@@ -475,13 +592,12 @@ class LlamaCppChat(io.ComfyNode):
             _last_model[server] = model
 
         try:
-            attempt = 0
+            attempt = loop_attempt = 0
             while True:
                 try:
                     # Appel réseau dans un thread : ne bloque pas la boucle asyncio de ComfyUI
-                    data = await asyncio.to_thread(
-                        _chat_request, url, payload, timeout, bool(frames))
-                    break
+                    result = await asyncio.to_thread(
+                        _chat_request, url, payload, timeout, bool(frames), detect_repetition)
                 except ContextExceededError as e:
                     can_shrink = (frames and auto_shrink_images and attempt < _MAX_SHRINK_ATTEMPTS
                                   and side_now > _MIN_IMAGE_SIDE)
@@ -496,18 +612,39 @@ class LlamaCppChat(io.ComfyNode):
                     payload["messages"] = build_messages(side_now)
                     info.append(f"🖼️ Contexte du serveur insuffisant ({e.n_prompt} > {e.n_ctx} tokens) : "
                                 f"nouvel essai avec des images de {side_now} px max (essai {attempt}).")
+                    continue
+
+                # Boucle de répétition : on relance avec une anti-répétition plus forte
+                if result["looped"] and loop_attempt < _MAX_LOOP_RETRIES:
+                    loop_attempt += 1
+                    _escalate(payload, loop_attempt)
+                    info.append(
+                        f"🔁 Boucle de répétition détectée dans la {result['loop_where']} "
+                        f"(après {result.get('loop_chars', 0)} caractères) : nouvel essai {loop_attempt}/"
+                        f"{_MAX_LOOP_RETRIES} avec repeat_penalty={payload['repeat_penalty']} et "
+                        f"dry_multiplier={payload['dry_multiplier']}.")
+                    continue
+                break
         finally:
             # Vider la VRAM après la génération (même si la requête a échoué)
             if unload_after:
-                result = await asyncio.to_thread(_unload, server)
+                freed = await asyncio.to_thread(_unload, server)
                 _last_model.pop(server, None)
-                info.append(f"🧹 VRAM vidée après génération : {result or 'aucun modèle chargé'}")
+                info.append(f"🧹 VRAM vidée après génération : {freed or 'aucun modèle chargé'}")
 
-        message = data["choices"][0]["message"]
-        text = (message.get("content") or "").strip()
-        # gpt-oss et autres modèles « reasoning » : la réflexion est séparée
-        reasoning = (message.get("reasoning_content")
-                     or message.get("reasoning") or "").strip()
+        text = (result["content"] or "").strip()
+        reasoning = (result["reasoning"] or "").strip()
+
+        if result["looped"]:
+            info.append(
+                f"⚠️ Le modèle tourne encore en boucle (répétition dans la {result['loop_where']}) malgré "
+                f"{loop_attempt} nouvel(s) essai(s) : le texte a été coupé avant la répétition et est "
+                "probablement incomplet. Essayez un autre modèle, une température plus haute (0.8 à 1.0), "
+                "un repeat_penalty de 1.1 à 1.2 ou un dry_multiplier plus élevé.")
+        elif result.get("finish_reason") == "length":
+            info.append(
+                f"⚠️ Réponse tronquée : la limite max_tokens ({max_tokens}) a été atteinte. Augmentez "
+                "max_tokens (les modèles « reasoning » dépensent aussi des tokens pour leur réflexion).")
 
         info_text = "\n".join(info)
         if info_text:
