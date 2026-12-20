@@ -176,10 +176,56 @@ def _tensor_to_data_uri(img_tensor, max_side=1024, jpeg_quality=90):
 class ContextExceededError(RuntimeError):
     """Le prompt (texte + images) dépasse la fenêtre de contexte du serveur (HTTP 400)."""
 
-    def __init__(self, n_prompt, n_ctx, raw=""):
+    def __init__(self, n_prompt, n_ctx, raw="", during_generation=False, partial_chars=0):
         super().__init__(raw or f"prompt de {n_prompt} tokens > contexte de {n_ctx} tokens")
         self.n_prompt = n_prompt
         self.n_ctx = n_ctx
+        # True : le prompt tenait, mais prompt + réponse ont rempli le contexte pendant la génération
+        self.during_generation = during_generation
+        self.partial_chars = partial_chars
+
+
+def _is_context_overflow(err):
+    """Reconnaît les messages de llama-server signalant un contexte plein (HTTP 400 ou 500, ou flux)."""
+    msg = (err.get("message", "") if isinstance(err, dict) else str(err)).lower()
+    return "context size has been exceeded" in msg or "exceeds the available context size" in msg
+
+
+def _server_n_ctx(server, timeout=3):
+    """Taille de contexte annoncée par le serveur (GET /props puis /slots), ou None si introuvable."""
+    for path in ("/props", "/slots"):
+        try:
+            data = _http("GET", server.rstrip("/") + path, timeout=timeout)
+        except Exception:
+            continue
+        candidates = []
+        if isinstance(data, dict):
+            candidates += [data.get("n_ctx"), (data.get("default_generation_settings") or {}).get("n_ctx")]
+        elif isinstance(data, list):
+            candidates += [d.get("n_ctx") for d in data if isinstance(d, dict)]
+        for c in candidates:
+            if isinstance(c, int) and c > 0:
+                return c
+    return None
+
+
+def _context_help_generation(n_ctx, max_tokens, n_images, partial_chars):
+    """Message d'aide : le contexte a été rempli PENDANT la génération (prompt + réponse trop longs)."""
+    known = f" ({n_ctx} tokens)" if n_ctx else ""
+    suggested = max(8192, (n_ctx or 4096) * 2)
+    lines = [
+        f"Le serveur llama.cpp a manqué de contexte pendant la génération : le prompt (texte + images) "
+        f"plus la réponse (jusqu'à max_tokens = {max_tokens}) dépassent sa fenêtre de contexte{known}."
+        + (f" Environ {partial_chars} caractères avaient déjà été produits." if partial_chars else ""),
+        "Solutions :",
+        f"  1. Agrandir le contexte au lancement de llama-server : -c {suggested} (ou plus). "
+        "Vérifiez la valeur réellement appliquée avec http://<serveur>/slots.",
+        "  2. Baisser max_tokens, ou raccourcir le prompt system / le prompt.",
+    ]
+    if n_images:
+        lines.append(f"  3. Réduire les images ({n_images} envoyée(s)) : image_max_side plus bas, "
+                     "moins d'images. Le réglage « auto_shrink_images » le fait automatiquement.")
+    return "\n".join(lines)
 
 
 def _context_help(n_prompt, n_ctx, max_tokens, n_images):
@@ -267,6 +313,9 @@ def _read_response(resp, detect):
         except ValueError:
             continue
         if isinstance(obj, dict) and obj.get("error") and not obj.get("choices"):
+            if _is_context_overflow(obj["error"]):
+                raise ContextExceededError(0, 0, str(obj["error"]), during_generation=True,
+                                           partial_chars=len(content) + len(reasoning))
             raise RuntimeError(f"llama-server : {obj['error']}")
         choices = obj.get("choices") or [] if isinstance(obj, dict) else []
         if not choices:
@@ -313,15 +362,17 @@ def _chat_request(url, payload, timeout, has_image, detect_repetition=False):
             return _read_response(resp, detect_repetition)
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
-        if e.code == 400:
+        if e.code in (400, 500):
             try:
                 err = json.loads(body).get("error", {})
             except (ValueError, AttributeError):
                 err = {}
             if isinstance(err, dict) and (err.get("type") == "exceed_context_size_error"
-                                          or "exceeds the available context size" in str(err.get("message", ""))):
-                raise ContextExceededError(int(err.get("n_prompt_tokens") or 0),
-                                           int(err.get("n_ctx") or 0), body)
+                                          or _is_context_overflow(err)):
+                # 400 : le prompt seul dépasse le contexte ; 500 : le contexte s'est rempli en cours de route
+                preflight = err.get("type") == "exceed_context_size_error" or e.code == 400
+                raise ContextExceededError(int(err.get("n_prompt_tokens") or 0), int(err.get("n_ctx") or 0),
+                                           body, during_generation=not preflight)
         hint = ""
         if has_image and e.code in (400, 500):
             hint = (" | Si vous envoyez une image, vérifiez que le modèle chargé est "
@@ -602,6 +653,10 @@ class LlamaCppChat(io.ComfyNode):
                     can_shrink = (frames and auto_shrink_images and attempt < _MAX_SHRINK_ATTEMPTS
                                   and side_now > _MIN_IMAGE_SIDE)
                     if not can_shrink:
+                        if e.during_generation:
+                            n_ctx = e.n_ctx or await asyncio.to_thread(_server_n_ctx, server)
+                            raise RuntimeError(_context_help_generation(
+                                n_ctx, max_tokens, len(frames), e.partial_chars)) from None
                         raise RuntimeError(
                             _context_help(e.n_prompt, e.n_ctx, max_tokens, len(frames))) from None
                     # Les tokens d'image croissent avec la surface : on réduit le côté en proportion
@@ -610,8 +665,12 @@ class LlamaCppChat(io.ComfyNode):
                     side_now = max(_MIN_IMAGE_SIDE, int(side_now * factor))
                     attempt += 1
                     payload["messages"] = build_messages(side_now)
-                    info.append(f"🖼️ Contexte du serveur insuffisant ({e.n_prompt} > {e.n_ctx} tokens) : "
-                                f"nouvel essai avec des images de {side_now} px max (essai {attempt}).")
+                    if e.during_generation:
+                        info.append("🖼️ Contexte du serveur épuisé pendant la génération : nouvel essai avec "
+                                    f"des images de {side_now} px max (essai {attempt}).")
+                    else:
+                        info.append(f"🖼️ Contexte du serveur insuffisant ({e.n_prompt} > {e.n_ctx} tokens) : "
+                                    f"nouvel essai avec des images de {side_now} px max (essai {attempt}).")
                     continue
 
                 # Boucle de répétition : on relance avec une anti-répétition plus forte
