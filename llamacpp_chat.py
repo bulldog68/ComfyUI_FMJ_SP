@@ -509,7 +509,7 @@ class LlamaCppChat(io.ComfyNode):
                 io.Image.Input("image_2", optional=True, tooltip="Image 2 (facultative)."),
                 io.Image.Input("image_3", optional=True, tooltip="Image 3 (facultative)."),
                 io.Image.Input("image_4", optional=True, tooltip="Image 4 (facultative)."),
-                io.Int.Input("max_tokens", default=512, min=1, max=32768,
+                io.Int.Input("max_tokens", default=4096, min=1, max=32768,
                              tooltip="Longueur maximale de la réponse (réflexion incluse "
                                      "pour les modèles « reasoning »)."),
                 io.Float.Input("temperature", default=0.7, min=0.0, max=2.0, step=0.05),

@@ -583,7 +583,9 @@ app.registerExtension({
             this.fmjApplyVisibility();
  // Réinitialise aussi les compteurs increment/decrement côté backend
  // (catch : silencieusement ignorer si le serveur est une ancienne version)
-            post("/fmj_sp/counters/reset", {}).catch(() => {});
+            post("/fmj_sp/counters/reset", {
+                counter_id: this.widgets?.find((w) => w.name === "counter_id")?.value || "",
+            }).catch(() => {});
             this.fmjMessage = `✅ ${count} reset!`;
             setTimeout(() => { this.fmjMessage = null; this.setDirtyCanvas(true, true); }, 2000);
         };

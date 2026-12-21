@@ -77,10 +77,14 @@ def step(key, length, direction):
         return index
 
 
-def reset_all():
-    """Remet tous les compteurs à zéro (bouton « 🔄 Reset All » de l'interface)."""
+def reset(counter_id=""):
+    """Remet à zéro les compteurs d'un seul counter_id (vide = compteurs partagés)."""
+    counter_id = str(counter_id or "").strip()
     with _lock:
-        _load()
-        _counters.clear()
+        counters = _load()
+        prefix = f"{counter_id}::"
+        for key in list(counters):
+            mine = key.startswith(prefix) if counter_id else "::" not in key
+            if mine:
+                del counters[key]
         _save()
-

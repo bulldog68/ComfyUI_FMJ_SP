@@ -32,7 +32,7 @@ avec catégories, éditeur intégré et gestion sans redémarrage.
   le widget **`counter_id`** (par ex. `A`, `B`…) pour que deux instances
   avancent indépendamment.
 - Le bouton « 🔄 Reset All » remet les sélections à `disabled` **et** purge les
-  compteurs côté serveur.
+  compteurs du `counter_id` de ce nœud (vide = compteurs partagés).
 
 ## 🦙 Node FMJ-llama.cpp Chat (catégorie `🌀FMJ/LLM`)
 
@@ -45,7 +45,7 @@ https://github.com/ggml-org/llama-install.sh
 - Jusqu'à 4 entrées image pour les modèles multimodaux (`--mmproj`)
 - Libération de la VRAM : déchargement de l'ancien modèle au changement, ou
   vidage de la VRAM après génération (mode routeur / llama-swap ; sortie
-  `vram_info`)
+  `info`)
 - Entrées `width` / `height` : calcul du ratio et ajout d'une phrase au prompt
   (modulable via `size_template`) pour adapter la composition au format
 - Prompt system / prompt connectables ; sorties `response` et `reasoning`
@@ -100,7 +100,7 @@ Sends a prompt (and optionally images) to a `llama-server` (llama.cpp) through
 its OpenAI-compatible API: model dropdown (`/v1/models`, llama-swap
 compatible), up to 4 image inputs for multimodal models (`--mmproj`), VRAM
 release (unload previous model / empty VRAM after generation), connectable
-system prompt and prompt, `response` / `reasoning` / `vram_info` outputs, and
+system prompt and prompt, `response` / `reasoning` / `info` outputs, and
 `width` / `height` inputs that append an aspect-ratio sentence to the prompt.
 Server address: `http://127.0.0.1:9931` by default. Requires a recent ComfyUI
 (`comfy_api.latest`); otherwise only this node is skipped.

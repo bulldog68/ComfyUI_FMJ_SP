@@ -39,7 +39,7 @@
         "Node name for S&R": "easy showAnything"
       },
       "widgets_values": [
-        "Jamie Foxx, Judi Dench, A woman in a flowing skirt twirls in a golden wheat field, sunlight catching her hair, a soft smile on her lips., reading the news, False"
+        ""
       ]
     },
     {
@@ -77,12 +77,12 @@
         "Node name for S&R": "easy showAnything"
       },
       "widgets_values": [
-        "Seed: 1070403579354402\nVisibility Toggle: False\ncsv_01_FMJ_Composition: disabled\ncsv_01_FMJ_Environnement: disabled\ncsv_01_FMJ_Lumiere: disabled\ncsv_01_FMJ_Speed Prompt Collection01: disabled\ncsv_01_FMJ_Speed Prompt Collection02: disabled\ncsv_01_FMJ_Speed Prompt Collection03: disabled\ncsv_01_FMJ_Style: disabled\ncsv_01_FMJ_effets: disabled\ncsv_02_Celebrity Man: Jamie Foxx [random]\ncsv_02_Celebrity Woman: Judi Dench [random]\ncsv_02_Erotic OCOMA: A woman in a flowing skirt twirls in a golden wheat field, sunlight catching her hair, a soft smile on her lips. [random]\ncsv_02_Fictional Characters: disabled\ncsv_02_Humanoids: disabled\ncsv_02_Man: disabled\ncsv_02_Retro Woman Lolo Lerigolo: disabled\ncsv_02_Superheros Lolo Lerigolo: disabled\ncsv_02_Woman: disabled\ncsv_03_Edit Change Background: disabled\ncsv_03_Edit Character Consistency: disabled\ncsv_03_Edit Emotional Poses: disabled\ncsv_03_Edit Key Lora: disabled\ncsv_03_Edit Key Verbs: disabled\ncsv_03_Edit Nano Banana: disabled\ncsv_03_Edit Object Modification: disabled\ncsv_03_Edit Photo: disabled\ncsv_03_Edit Scene Transformation: disabled\ncsv_03_Edit Style Transfer: disabled\ncsv_03_Edit Text Editing: disabled\ncsv_03_Edit Transform Man: disabled\ncsv_03_Edit Transform Woman: disabled\ncsv_03_Edit it's me: disabled\ncsv_04_Artistic Style: disabled\ncsv_04_Artists: disabled\ncsv_04_Eras Malapris: disabled\ncsv_04_Style Arts: disabled\ncsv_04_Styles Realistic AdelAI: disabled\ncsv_05_Expressions Malapris: disabled\ncsv_05_Eyes Style: disabled\ncsv_05_Fashion: disabled\ncsv_05_Haircolors Thomas Buyle: disabled\ncsv_05_Haircuts Thomas Buyle: disabled\ncsv_05_Shotstyle: disabled\ncsv_05_Woman Dress Malapris PJ: disabled\ncsv_06_Landscapes: disabled\ncsv_06_Locations: disabled\ncsv_06_Places: disabled\ncsv_06_Planet Philippe Joye: disabled\ncsv_06_Sky Malapris OCOMA: disabled\ncsv_06_Strange Building Lolo Lerigolo: disabled\ncsv_06_Strange Place Lolo Lerigolo: disabled\ncsv_07_06_Special Places: disabled\ncsv_07_Cameras: disabled\ncsv_07_Effects Realistic AdelAI: disabled\ncsv_07_Image Quality: disabled\ncsv_07_Lighting: disabled\ncsv_07_Visual Effects Lolo Lerigolo: disabled\ncsv_08_Accidents Industry Malapris: disabled\ncsv_08_Actions: reading the news [random]\ncsv_08_Animals: disabled\ncsv_08_Films Realistic AdelAI: disabled\ncsv_08_Films Scenes Malapris: disabled\ncsv_08_Meubles Armoires Lolo Lerigolo: disabled\ncsv_08_Meubles Tables Lolo Lerigolo: disabled\ncsv_08_Prevention Malapris: disabled\ncsv_08_Prompt Collection Lolo Lerigolo01: disabled\ncsv_08_Prompt Collection Lolo Lerigolo02: disabled\ncsv_08_Sports Malapris OCOMA: disabled\ncsv_08_Vehicles: disabled"
+        ""
       ]
     },
     {
       "id": 19,
-      "type": "✨ FMJ-speed-Prompt",
+      "type": "FMJ_SpeedPromptPro",
       "pos": [
         -6510.003630091269,
         -2860.0048838233924
@@ -113,83 +113,15 @@
       ],
       "properties": {
         "cnr_id": "comfyui_fmj_sp",
-        "ver": "1.13.0",
-        "Node name for S&R": "✨ FMJ-speed-Prompt"
+        "Node name for S&R": "FMJ_SpeedPromptPro"
       },
       "widgets_values": [
-        246989788932866,
+        0,
         "randomize",
         false,
-        false,
-        false,
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "random",
-        "random",
-        "random",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "random",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled"
+        "",
+        "",
+        "{\"02_Erotic OCOMA\": \"random\", \"06_Landscapes\": \"random\", \"07_Visual Effects Lolo Lerigolo\": \"random\"}"
       ]
     }
   ],

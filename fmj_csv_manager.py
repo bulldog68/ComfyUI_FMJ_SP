@@ -113,7 +113,7 @@ def resolve_key(key, root=None):
 def read_lines(path):
     """Première colonne de chaque ligne non vide (comportement de FMJ-Speed-Prompt)."""
     lines = []
-    with open(path, "r", encoding="utf-8", newline="") as f:
+    with open(path, "r", encoding="utf-8-sig", newline="") as f:
         for row in csv.reader(f):
             if row and row[0].strip():
                 lines.append(row[0].strip())
@@ -445,7 +445,8 @@ def register_routes(routes):
     # NOUVEAU : purge des compteurs increment/decrement (appelé par « 🔄 Reset All »)
     async def counters_reset(request):
         from . import fmj_counters
-        fmj_counters.reset_all()
+        data = await _body(request)
+        fmj_counters.reset(data.get("counter_id"))
         return {"ok": True}
 
     routes.get("/fmj_sp/tree")(_wrap(tree))
