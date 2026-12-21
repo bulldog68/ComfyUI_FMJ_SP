@@ -577,10 +577,13 @@ app.registerExtension({
         nodeType.prototype.fmjResetAll = function () {
             let count = 0;
             for (const w of this.fmjDynamicWidgets()) {
-                if (w.value !== "disabled") { w.value = "disabled"; count++; }
-            }
+            if (w.value !== "disabled") { w.value = "disabled"; count++; }
+        }
             this.fmjSync();
             this.fmjApplyVisibility();
+ // Réinitialise aussi les compteurs increment/decrement côté backend
+ // (catch : silencieusement ignorer si le serveur est une ancienne version)
+            post("/fmj_sp/counters/reset", {}).catch(() => {});
             this.fmjMessage = `✅ ${count} reset!`;
             setTimeout(() => { this.fmjMessage = null; this.setDirtyCanvas(true, true); }, 2000);
         };

@@ -244,6 +244,7 @@ def delete_csv(category, name, root=None):
     return {"category": category or ROOT_CATEGORY, "file": os.path.basename(path)[:-4],
             "trash": os.path.basename(dest)}
 
+
 def merge_csv(category, name, root=None):
     """Fusionne toutes les lignes d'un CSV en UN seul prompt multiligne (réparation d'un prompt
     unique qui aurait été découpé). L'original est conservé dans csv/.trash/."""
@@ -441,6 +442,12 @@ def register_routes(routes):
         d = await _body(request)
         return merge_csv(d.get("category"), d.get("name"))
 
+    # NOUVEAU : purge des compteurs increment/decrement (appelé par « 🔄 Reset All »)
+    async def counters_reset(request):
+        from . import fmj_counters
+        fmj_counters.reset_all()
+        return {"ok": True}
+
     routes.get("/fmj_sp/tree")(_wrap(tree))
     routes.get("/fmj_sp/file/read")(_wrap(file_read))
     routes.post("/fmj_sp/category/create")(_wrap(category_create))
@@ -449,3 +456,5 @@ def register_routes(routes):
     routes.post("/fmj_sp/file/delete")(_wrap(file_delete))
     routes.post("/fmj_sp/file/merge")(_wrap(file_merge))
     routes.post("/fmj_sp/file/save")(_wrap(file_save))
+    routes.post("/fmj_sp/counters/reset")(_wrap(counters_reset))  # NOUVEAU
+
