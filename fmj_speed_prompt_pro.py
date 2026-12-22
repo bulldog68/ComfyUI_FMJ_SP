@@ -19,6 +19,7 @@ Compteurs increment / decrement :
 """
 
 import json
+import os
 import random
 
 from . import fmj_counters
@@ -55,15 +56,24 @@ class FMJSpeedPromptPro:
     def IS_CHANGED(cls, seed, toggle_visibility, extra_prompt, counter_id, selections):
         # increment / decrement doivent avancer à chaque exécution, même à seed fixe
         try:
-            values = json.loads(selections).values()
+            chosen = json.loads(selections)
+            values = list(chosen.values())
         except Exception:
-            values = []
+            chosen, values = {}, []
         if any(v in ("increment", "decrement") for v in values):
             return float("nan")
-        return f"{seed}|{extra_prompt}|{selections}"
+        # en mode random, un CSV modifié doit invalider le cache
+        stamps = []
+        for key, value in (chosen.items() if values else []):
+            if value == "random":
+                try:
+                    stamps.append(f"{key}:{os.stat(resolve_key(key)).st_mtime_ns}")
+                except Exception:
+                    stamps.append(f"{key}:absent")
+        return f"{seed}|{extra_prompt}|{selections}|{stamps}"
 
     def generate_prompt(self, seed, toggle_visibility, extra_prompt, counter_id, selections):
-        random.seed(seed)
+        rng = random.Random(seed)
         selected_prompts = []
         debug_lines = [f"Seed: {seed}", f"Visibility Toggle: {toggle_visibility}"]
 
@@ -93,7 +103,7 @@ class FMJSpeedPromptPro:
 
                 ckey = fmj_counters.make_key(counter_id, key)
                 if value == "random":
-                    choice = random.choice(choices)
+                    choice = rng.choice(choices)
                     debug_lines.append(f"{key}: {choice} [random]")
                 elif value == "increment":
                     index = fmj_counters.step(ckey, len(choices), +1)
