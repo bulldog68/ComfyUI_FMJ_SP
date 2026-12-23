@@ -442,11 +442,10 @@ def register_routes(routes):
         d = await _body(request)
         return merge_csv(d.get("category"), d.get("name"))
 
-    # NOUVEAU : purge des compteurs increment/decrement (appelé par « 🔄 Reset All »)
+    # Purge des compteurs increment/decrement (appelé par « 🔄 Reset All »)
     async def counters_reset(request):
         from . import fmj_counters
-        data = await _body(request)
-        fmj_counters.reset(data.get("counter_id"))
+        fmj_counters.reset()
         return {"ok": True}
 
     routes.get("/fmj_sp/tree")(_wrap(tree))
@@ -457,5 +456,5 @@ def register_routes(routes):
     routes.post("/fmj_sp/file/delete")(_wrap(file_delete))
     routes.post("/fmj_sp/file/merge")(_wrap(file_merge))
     routes.post("/fmj_sp/file/save")(_wrap(file_save))
-    routes.post("/fmj_sp/counters/reset")(_wrap(counters_reset))  # NOUVEAU
+    routes.post("/fmj_sp/counters/reset")(_wrap(counters_reset))
 

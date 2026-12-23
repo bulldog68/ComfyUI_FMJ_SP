@@ -28,11 +28,9 @@ avec catégories, éditeur intégré et gestion sans redémarrage.
 
 - Les compteurs sont **persistés** dans `csv/.fmj_counters.json` : ils survivent
   aux redémarrages de ComfyUI.
-- Par défaut ils sont partagés entre toutes les instances du nœud. Renseignez
-  le widget **`counter_id`** (par ex. `A`, `B`…) pour que deux instances
-  avancent indépendamment.
+- Il y a un compteur par fichier CSV, partagé entre toutes les instances du nœud.
 - Le bouton « 🔄 Reset All » remet les sélections à `disabled` **et** purge les
-  compteurs du `counter_id` de ce nœud (vide = compteurs partagés).
+  compteurs.
 
 ## 🦙 Node FMJ-llama.cpp Chat (catégorie `🌀FMJ/LLM`)
 
@@ -83,8 +81,8 @@ a built-in editor and no-restart management.
 - Add an external text (`extra_prompt`)
 - Randomize choices with a seed
 - `increment` / `decrement` modes that advance on every run, even with a fixed
-  seed (counters are persisted in `csv/.fmj_counters.json` and can be isolated
-  per node instance with the `counter_id` widget)
+  seed (counters are persisted in `csv/.fmj_counters.json` and shared by all
+  node instances)
 - Categories = sub-folders of `csv/`; hide unused categories and "disabled" rows
 - 🛠 Manager button: create/delete categories and CSV files without restarting
   ComfyUI, with a choice of how pasted text is split into prompts

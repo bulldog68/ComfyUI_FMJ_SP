@@ -15,7 +15,8 @@ changer sans que le schéma du node change.
 
 Compteurs increment / decrement :
  - persistés dans csv/.fmj_counters.json (survivent aux redémarrages) ;
- - isolés par instance grâce au widget « counter_id » (voir fmj_counters.py).
+ - un compteur par fichier CSV, partagé entre toutes les instances du node
+   (voir fmj_counters.py).
 """
 
 import json
@@ -36,11 +37,6 @@ class FMJSpeedPromptPro:
                 "seed": ("INT", {"default": 0, "min": 0, "max": 0xffffffffffffffff}),
                 "toggle_visibility": ("BOOLEAN", {"default": False, "label": "👁 Masquer disabled"}),
                 "extra_prompt": ("STRING", {"multiline": False, "default": ""}),
-                # Vide = compteurs partagés entre les instances du nœud (comportement
-                # historique). Deux nœuds avec des counter_id différents ont des
-                # compteurs increment/decrement indépendants, persistés entre
-                # redémarrages.
-                "counter_id": ("STRING", {"default": "", "label": "🔑 counter_id (vide = partagé)"}),
                 # Rempli et masqué par le JavaScript : {"Catégorie/fichier": "random", ...}
                 "selections": ("STRING", {"multiline": False, "default": "{}"}),
             }
@@ -53,7 +49,7 @@ class FMJSpeedPromptPro:
     OUTPUT_NODE = True
 
     @classmethod
-    def IS_CHANGED(cls, seed, toggle_visibility, extra_prompt, counter_id, selections):
+    def IS_CHANGED(cls, seed, toggle_visibility, extra_prompt, selections):
         # increment / decrement doivent avancer à chaque exécution, même à seed fixe
         try:
             chosen = json.loads(selections)
@@ -72,7 +68,7 @@ class FMJSpeedPromptPro:
                     stamps.append(f"{key}:absent")
         return f"{seed}|{extra_prompt}|{selections}|{stamps}"
 
-    def generate_prompt(self, seed, toggle_visibility, extra_prompt, counter_id, selections):
+    def generate_prompt(self, seed, toggle_visibility, extra_prompt, selections):
         rng = random.Random(seed)
         selected_prompts = []
         debug_lines = [f"Seed: {seed}", f"Visibility Toggle: {toggle_visibility}"]
@@ -101,16 +97,15 @@ class FMJSpeedPromptPro:
                     debug_lines.append(f"{key}: erreur {value}")
                     continue
 
-                ckey = fmj_counters.make_key(counter_id, key)
                 if value == "random":
                     choice = rng.choice(choices)
                     debug_lines.append(f"{key}: {choice} [random]")
                 elif value == "increment":
-                    index = fmj_counters.step(ckey, len(choices), +1)
+                    index = fmj_counters.step(key, len(choices), +1)
                     choice = choices[index]
                     debug_lines.append(f"{key}: {choice} [increment #{index}]")
                 else:  # decrement
-                    index = fmj_counters.step(ckey, len(choices), -1)
+                    index = fmj_counters.step(key, len(choices), -1)
                     choice = choices[index]
                     debug_lines.append(f"{key}: {choice} [decrement #{index}]")
                 selected_prompts.append(choice)

@@ -7,8 +7,8 @@ Ancien problème : dictionnaires globaux en mémoire ->
 
 Correction :
  - état persisté dans csv/.fmj_counters.json (survit aux redémarrages) ;
- - clé préfixée par « counter_id » (widget du nœud) : deux instances du même
-   nœud avec des counter_id différents ont des compteurs indépendants ;
+ - un compteur par fichier CSV (clé « Catégorie/fichier »), partagé entre les
+   instances du nœud ;
  - thread-safe (lock) et écriture atomique (fichier temporaire + os.replace).
 """
 
@@ -50,12 +50,6 @@ def _save():
             pass
 
 
-def make_key(counter_id, widget_key):
-    """Clé effective : « counter_id::cle » si un id est fourni, sinon la cle seule."""
-    counter_id = (counter_id or "").strip()
-    return f"{counter_id}::{widget_key}" if counter_id else widget_key
-
-
 def step(key, length, direction):
     """Renvoie l'index choisi puis fait avancer le compteur (direction +1 ou -1).
 
@@ -77,14 +71,9 @@ def step(key, length, direction):
         return index
 
 
-def reset(counter_id=""):
-    """Remet à zéro les compteurs d'un seul counter_id (vide = compteurs partagés)."""
-    counter_id = str(counter_id or "").strip()
+def reset():
+    """Remet à zéro tous les compteurs increment / decrement."""
     with _lock:
         counters = _load()
-        prefix = f"{counter_id}::"
-        for key in list(counters):
-            mine = key.startswith(prefix) if counter_id else "::" not in key
-            if mine:
-                del counters[key]
+        counters.clear()
         _save()

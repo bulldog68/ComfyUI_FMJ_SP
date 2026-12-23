@@ -493,9 +493,24 @@ app.registerExtension({
         };
 
         // Après chargement d'un workflow : réappliquer les choix sauvegardés
+        const looksLikeSelections = (v) => {
+            if (typeof v !== "string") return false;
+            try { const o = JSON.parse(v); return !!o && typeof o === "object" && !Array.isArray(o); }
+            catch (e) { return false; }
+        };
         const onConfigure = nodeType.prototype.onConfigure;
-        nodeType.prototype.onConfigure = function () {
+        nodeType.prototype.onConfigure = function (info) {
             const result = onConfigure?.apply(this, arguments);
+            // Anciens workflows : un champ texte supprimé depuis (l'ancien « compteur ») précédait
+            // « selections » ; les valeurs sauvegardées sont donc décalées d'une position : on les rattrape.
+            const wv = info?.widgets_values;
+            if (Array.isArray(wv) && this.fmjSelections) {
+                const pos = (this.widgets || []).filter((w) => w.options?.serialize !== false)
+                                                .findIndex((w) => w === this.fmjSelections);
+                if (pos >= 0 && !looksLikeSelections(wv[pos]) && looksLikeSelections(wv[pos + 1])) {
+                    this.fmjSelections.value = wv[pos + 1];
+                }
+            }
             this.fmjRefresh();
             return result;
         };
@@ -577,15 +592,13 @@ app.registerExtension({
         nodeType.prototype.fmjResetAll = function () {
             let count = 0;
             for (const w of this.fmjDynamicWidgets()) {
-            if (w.value !== "disabled") { w.value = "disabled"; count++; }
-        }
+                if (w.value !== "disabled") { w.value = "disabled"; count++; }
+            }
             this.fmjSync();
             this.fmjApplyVisibility();
- // Réinitialise aussi les compteurs increment/decrement côté backend
- // (catch : silencieusement ignorer si le serveur est une ancienne version)
-            post("/fmj_sp/counters/reset", {
-                counter_id: this.widgets?.find((w) => w.name === "counter_id")?.value || "",
-            }).catch(() => {});
+            // Réinitialise aussi les compteurs increment/decrement côté backend
+            // (silencieusement ignoré si le serveur est une ancienne version)
+            post("/fmj_sp/counters/reset", {}).catch(() => {});
             this.fmjMessage = `✅ ${count} reset!`;
             setTimeout(() => { this.fmjMessage = null; this.setDirtyCanvas(true, true); }, 2000);
         };
