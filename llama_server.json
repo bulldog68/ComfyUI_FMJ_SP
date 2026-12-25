@@ -1,0 +1,8 @@
+{
+  "auto_start": true,
+  "model": "ggml-org/LFM3-Omni-2B-GGUF:Q8_0",
+  "default": "routeur",
+  "profiles": {
+    "routeur": ["/home/denis/.local/bin/llama", "serve", "-ngl", "99", "-c", "16384"]
+  }
+}

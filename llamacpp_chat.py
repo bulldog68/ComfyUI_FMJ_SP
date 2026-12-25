@@ -3,6 +3,7 @@ FMJ — Node ComfyUI -> llama.cpp (llama-server) — schéma V3 (comfy_api.lates
 
 Fonctions :
   - Entrées width / height : le ratio de l'image à générer est calculé et transmis au LLM
+  - Démarrage automatique de llama-server (commande dans llama_server.json)
   - Interrupteur « Réflexion désactivée » (reasoning / thinking)
   - Déchargement du modèle de la VRAM (au changement de modèle / après génération)
   - Jusqu'à 4 entrées image (modèles multimodaux, llama-server lancé avec --mmproj)
@@ -39,6 +40,9 @@ import numpy as np
 from PIL import Image
 
 from comfy_api.latest import io, ui
+
+from .llamacpp_launcher import (DEFAULT_PROFILE, default_model, ensure_server, forced_auto_start,
+                                owns_server, profile_names, stop_server)
 
 DEFAULT_SERVER = os.environ.get("LLAMACPP_SERVER", "http://127.0.0.1:9931")
 AUTO_MODEL = "(auto - modèle chargé)"
@@ -406,7 +410,7 @@ def _chat_request(url, payload, timeout, has_image, detect_repetition=False):
     except urllib.error.URLError as e:
         raise RuntimeError(
             f"Impossible de joindre {url} ({e.reason}). "
-            "Vérifiez que llama-server tourne et que l'URL/port sont corrects."
+            "Vérifiez que llama-server tourne (ou activez auto_start_server) et que l'URL/port sont corrects."
         )
 
 
@@ -549,6 +553,17 @@ class LlamaCppChat(io.ComfyNode):
                                          "modèles dont le gabarit le permet (famille Qwen, etc.) ; gpt-oss ne "
                                          "peut pas la désactiver (niveau « low » demandé). Si le modèle réfléchit "
                                          "quand même, lancez llama-server avec --reasoning off."),
+                io.Boolean.Input("auto_start_server", default=False,
+                                 label_on="Démarrer le serveur si besoin", label_off="Serveur lancé à la main",
+                                 tooltip="Si rien ne répond à server_url (serveur local), lance llama-server "
+                                         "avec la commande du fichier llama_server.json, puis attend qu'il "
+                                         "soit prêt."),
+                io.Combo.Input("server_profile", options=profile_names(), default=DEFAULT_PROFILE,
+                               tooltip="Profil de llama_server.json à lancer (modèle, options). Touche R "
+                                       "pour rafraîchir la liste."),
+                io.Int.Input("start_timeout", default=600, min=10, max=7200, advanced=True,
+                             tooltip="Attente maximale du démarrage, en secondes. Le premier lancement peut "
+                                     "télécharger le modèle."),
                 io.Int.Input("width", default=0, min=0, max=16384, step=1,
                              tooltip="Largeur (px) de l'image à générer. Avec la hauteur, le ratio est "
                                      "calculé et transmis au LLM. 0 = non utilisée."),
@@ -592,7 +607,7 @@ class LlamaCppChat(io.ComfyNode):
         )
 
     @classmethod
-    def validate_inputs(cls, model) -> bool:
+    def validate_inputs(cls, model, server_profile=None) -> bool:
         # La liste peut être périmée (serveur lancé après ComfyUI, modèle ajouté...) :
         # n'importe quel nom de modèle est accepté.
         return True
@@ -604,7 +619,8 @@ class LlamaCppChat(io.ComfyNode):
                       width=0, height=0, size_template=DEFAULT_SIZE_TEMPLATE,
                       size_position=SIZE_IN_PROMPT, auto_shrink_images=True,
                       repeat_penalty=1.0, dry_multiplier=0.8, detect_repetition=True,
-                      disable_reasoning=False, image=None, image_2=None, image_3=None,
+                      disable_reasoning=False, auto_start_server=False,
+                      server_profile=DEFAULT_PROFILE, start_timeout=600, image=None, image_2=None, image_3=None,
                       image_4=None) -> io.NodeOutput:
         url = server_url.rstrip("/") + "/v1/chat/completions"
 
@@ -665,6 +681,32 @@ class LlamaCppChat(io.ComfyNode):
         info = []
         server = server_url.rstrip("/")
         specific_model = bool(model) and model != AUTO_MODEL
+
+        # Démarrage de llama-server si rien ne répond (avant tout autre appel)
+        # Interrupteur du node, ou "auto_start": true dans llama_server.json
+        auto_start = bool(auto_start_server) or forced_auto_start()
+        # interrupteur éteint : on ignore le profil enregistré dans le workflow (profil par défaut)
+        profile = server_profile if auto_start_server else DEFAULT_PROFILE
+        print(f"[llama.cpp Chat] démarrage automatique : {'oui' if auto_start else 'non'}")
+        if auto_start:
+            started = await asyncio.to_thread(ensure_server, server, profile, start_timeout)
+            if started:
+                info.append(started)
+
+        # « auto » en mode routeur : le serveur exige un nom de modèle
+        if not specific_model:
+            entries = await asyncio.to_thread(_router_entries, server)
+            if entries:
+                loaded = [e["id"] for e in entries if e["status"]["value"] == "loaded"]
+                chosen = loaded[0] if loaded else default_model()
+                if not chosen:
+                    raise RuntimeError(
+                        "llama-server est en mode routeur : choisissez un modèle dans « model » (touche R "
+                        "pour rafraîchir la liste), ou ajoutez \"model\": \"<nom>\" dans llama_server.json. "
+                        "Modèles disponibles : " + ", ".join(e["id"] for e in entries))
+                payload["model"] = chosen
+                model, specific_model = chosen, True
+                info.append(f"ℹ️ Modèle choisi automatiquement : {chosen}")
 
         # Désactivation de la réflexion
         reasoning_name = None
@@ -730,6 +772,10 @@ class LlamaCppChat(io.ComfyNode):
             # Vider la VRAM après la génération (même si la requête a échoué)
             if unload_after:
                 freed = await asyncio.to_thread(_unload, server)
+                # Serveur mono-modèle lancé par le node : on l'arrête (relancé à la prochaine exécution)
+                if auto_start and freed.startswith("⚠️") and owns_server(server):
+                    await asyncio.to_thread(stop_server, server)
+                    freed = "serveur llama.cpp arrêté (il sera relancé à la prochaine exécution)"
                 _last_model.pop(server, None)
                 info.append(f"🧹 VRAM vidée après génération : {freed or 'aucun modèle chargé'}")
 

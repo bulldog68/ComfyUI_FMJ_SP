@@ -1,0 +1,511 @@
+0.00.031.067 I srv  llama_server: initializing ...
+0.00.031.070 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.031.071 I srv  server_run_r: starting server in router mode. models will be automatically loaded on-demand
+0.00.181.951 I srv    operator(): Available models (5):
+0.00.181.954 I srv    operator():   [     cache] ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+0.00.181.954 I srv    operator():   [     cache] ggml-org/Ministral-3-3B-Instruct-2512-GGUF:Q8_0
+0.00.181.954 I srv    operator():   [     cache] ggml-org/Qwen4-35B-A3B-GGUF:Q2_K
+0.00.181.954 I srv    operator():   [     cache] ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+0.00.181.954 I srv    operator():   [     cache] ggml-org/gemma-4-E4B-it-GGUF:Q4_0
+0.00.182.014 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.182.021 W srv  server_setup: security: router mode enabled - do not expose to untrusted environments
+0.00.183.758 I srv  server_on_li: listening on http://127.0.0.1:9931
+2.21.679.241 I srv          join: request for name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 queued at position 1
+2.21.679.244 I srv  ensure_model: waiting until model name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 is fully loaded...
+2.21.679.245 I srv  ensure_model: slot available, loading queued model name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+2.21.679.281 I srv          load: spawning server instance with name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 on port 47137
+2.21.679.299 I srv          load: spawning server instance with args:
+2.21.679.299 I srv          load:   /home/denis/.local/bin/llama
+2.21.679.299 I srv          load:   serve
+2.21.679.299 I srv          load:   --host
+2.21.679.300 I srv          load:   127.0.0.1
+2.21.679.300 I srv          load:   --log-colors
+2.21.679.300 I srv          load:   off
+2.21.679.300 I srv          load:   --port
+2.21.679.300 I srv          load:   47137
+2.21.679.301 I srv          load:   --alias
+2.21.679.301 I srv          load:   ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+2.21.679.302 I srv          load:   --ctx-size
+2.21.679.302 I srv          load:   16384
+2.21.679.302 I srv          load:   --hf-repo
+2.21.679.302 I srv          load:   ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+2.21.679.302 I srv          load:   --n-gpu-layers
+2.21.679.303 I srv          load:   99
+[47137] 0.00.032.547 I srv  llama_server: initializing ...
+[47137] 0.00.381.628 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[47137] 0.00.381.636 E gguf_init_from_file: failed to open GGUF file '' (No such file or directory)
+[47137] 0.00.382.434 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[47137] 0.00.384.702 I srv    load_model: loading model 'ggml-org/LFM3-Omni-2B-GGUF:Q8_0'
+[47137] 0.00.945.418 I cmn          init: llama threadpool init, n_threads = 6
+[47137] 0.01.124.526 W init_audio: audio input is in experimental stage and may have reduced quality:
+[47137]     https://github.com/ggml-org/llama.cpp/discussions/13759
+[47137] 0.01.124.573 I srv    load_model: loaded multimodal model, '/home/denis/.cache/huggingface/hub/models--ggml-org--LFM3-Omni-2B-GGUF/snapshots/2f70c31c9acef16540a7e194e9e70baf9ef33b9d/mmproj-LFM3-Omni-2B-Q8_0.gguf'
+[47137] 0.01.134.707 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[47137] 0.01.136.860 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+[47137] 0.01.136.868 I srv  server_run_i: model loaded
+[47137] 0.01.137.957 I srv  server_on_li: listening on http://127.0.0.1:47137
+[47137] 0.01.138.033 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[47137] 0.01.139.387 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[47137] 0.01.146.015 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[47137] 0.02.651.477 I slot print_timing: id  0 | task 0 | prompt eval time =      62.88 ms /   580 tokens (    0.11 ms per token,  9224.36 tokens per second)
+[47137] 0.02.651.480 I slot print_timing: id  0 | task 0 |        eval time =    1442.57 ms /   189 tokens (    7.67 ms per token,   130.32 tokens per second)
+[47137] 0.02.651.481 I slot print_timing: id  0 | task 0 |       total time =    1505.45 ms /   769 tokens
+[47137] 0.02.651.481 I slot print_timing: id  0 | task 0 |    graphs reused =        188
+[47137] 0.02.651.481 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[47137] 0.02.651.510 I slot      release: id  0 | task 0 | stop processing: n_tokens = 768, truncated = 0
+2.24.373.938 I srv        unload: stopping model instance name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+[47137] 0.02.653.622 I srv    operator(): exit command received, exiting...
+[47137] 0.02.653.647 I srv    operator(): operator(): cleaning up before exit...
+2.24.524.726 I srv           run: instance name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 exited with status 0
+15.22.803.879 I srv          join: request for name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 queued at position 1
+15.22.803.881 I srv  ensure_model: waiting until model name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 is fully loaded...
+15.22.803.883 I srv  ensure_model: slot available, loading queued model name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+15.22.803.926 I srv          load: spawning server instance with name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 on port 35067
+15.22.803.936 I srv          load: spawning server instance with args:
+15.22.803.936 I srv          load:   /home/denis/.local/bin/llama
+15.22.803.936 I srv          load:   serve
+15.22.803.936 I srv          load:   --host
+15.22.803.936 I srv          load:   127.0.0.1
+15.22.803.936 I srv          load:   --log-colors
+15.22.803.937 I srv          load:   off
+15.22.803.937 I srv          load:   --port
+15.22.803.937 I srv          load:   35067
+15.22.803.937 I srv          load:   --alias
+15.22.803.937 I srv          load:   ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+15.22.803.937 I srv          load:   --ctx-size
+15.22.803.938 I srv          load:   16384
+15.22.803.938 I srv          load:   --hf-repo
+15.22.803.938 I srv          load:   ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+15.22.803.939 I srv          load:   --n-gpu-layers
+15.22.803.940 I srv          load:   99
+[35067] 0.00.031.987 I srv  llama_server: initializing ...
+[35067] 0.00.333.796 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[35067] 0.00.333.804 E gguf_init_from_file: failed to open GGUF file '' (No such file or directory)
+[35067] 0.00.334.669 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[35067] 0.00.336.874 I srv    load_model: loading model 'ggml-org/LFM3-Omni-2B-GGUF:Q8_0'
+[35067] 0.00.898.101 I cmn          init: llama threadpool init, n_threads = 6
+[35067] 0.01.076.975 W init_audio: audio input is in experimental stage and may have reduced quality:
+[35067]     https://github.com/ggml-org/llama.cpp/discussions/13759
+[35067] 0.01.077.022 I srv    load_model: loaded multimodal model, '/home/denis/.cache/huggingface/hub/models--ggml-org--LFM3-Omni-2B-GGUF/snapshots/2f70c31c9acef16540a7e194e9e70baf9ef33b9d/mmproj-LFM3-Omni-2B-Q8_0.gguf'
+[35067] 0.01.087.188 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[35067] 0.01.089.354 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+[35067] 0.01.089.362 I srv  server_run_i: model loaded
+[35067] 0.01.090.233 I srv  server_on_li: listening on http://127.0.0.1:35067
+[35067] 0.01.090.296 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[35067] 0.01.091.983 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[35067] 0.01.098.851 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[35067] 0.01.845.294 I slot print_timing: id  0 | task 0 | prompt eval time =      64.53 ms /   632 tokens (    0.10 ms per token,  9794.65 tokens per second)
+[35067] 0.01.845.297 I slot print_timing: id  0 | task 0 |        eval time =     681.91 ms /    90 tokens (    7.66 ms per token,   130.52 tokens per second)
+[35067] 0.01.845.298 I slot print_timing: id  0 | task 0 |       total time =     746.43 ms /   722 tokens
+[35067] 0.01.845.298 I slot print_timing: id  0 | task 0 |    graphs reused =         89
+[35067] 0.01.845.298 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[35067] 0.01.845.327 I slot      release: id  0 | task 0 | stop processing: n_tokens = 721, truncated = 0
+15.24.691.893 I srv        unload: stopping model instance name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+[35067] 0.01.847.505 I srv    operator(): exit command received, exiting...
+[35067] 0.01.847.536 I srv    operator(): operator(): cleaning up before exit...
+15.24.832.544 I srv           run: instance name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 exited with status 0
+15.51.979.061 I srv          join: request for name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 queued at position 1
+15.51.979.067 I srv  ensure_model: waiting until model name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 is fully loaded...
+15.51.979.069 I srv  ensure_model: slot available, loading queued model name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+15.51.979.125 I srv          load: spawning server instance with name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 on port 45627
+15.51.979.140 I srv          load: spawning server instance with args:
+15.51.979.141 I srv          load:   /home/denis/.local/bin/llama
+15.51.979.141 I srv          load:   serve
+15.51.979.141 I srv          load:   --host
+15.51.979.141 I srv          load:   127.0.0.1
+15.51.979.141 I srv          load:   --log-colors
+15.51.979.142 I srv          load:   off
+15.51.979.142 I srv          load:   --port
+15.51.979.142 I srv          load:   45627
+15.51.979.142 I srv          load:   --alias
+15.51.979.142 I srv          load:   ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+15.51.979.142 I srv          load:   --ctx-size
+15.51.979.142 I srv          load:   16384
+15.51.979.142 I srv          load:   --hf-repo
+15.51.979.143 I srv          load:   ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+15.51.979.143 I srv          load:   --n-gpu-layers
+15.51.979.143 I srv          load:   99
+[45627] 0.00.033.996 I srv  llama_server: initializing ...
+[45627] 0.00.622.428 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[45627] 0.00.622.438 E gguf_init_from_file: failed to open GGUF file '' (No such file or directory)
+[45627] 0.00.623.414 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[45627] 0.00.625.713 I srv    load_model: loading model 'ggml-org/LFM3-Omni-2B-GGUF:Q8_0'
+[45627] 0.01.199.177 I cmn          init: llama threadpool init, n_threads = 6
+[45627] 0.01.378.792 W init_audio: audio input is in experimental stage and may have reduced quality:
+[45627]     https://github.com/ggml-org/llama.cpp/discussions/13759
+[45627] 0.01.378.837 I srv    load_model: loaded multimodal model, '/home/denis/.cache/huggingface/hub/models--ggml-org--LFM3-Omni-2B-GGUF/snapshots/2f70c31c9acef16540a7e194e9e70baf9ef33b9d/mmproj-LFM3-Omni-2B-Q8_0.gguf'
+[45627] 0.01.388.922 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[45627] 0.01.391.055 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+[45627] 0.01.391.062 I srv  server_run_i: model loaded
+[45627] 0.01.392.031 I srv  server_on_li: listening on http://127.0.0.1:45627
+[45627] 0.01.392.108 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[45627] 0.01.393.547 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[45627] 0.01.400.085 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[45627] 0.02.183.851 I slot print_timing: id  0 | task 0 | prompt eval time =      63.77 ms /   633 tokens (    0.10 ms per token,  9926.61 tokens per second)
+[45627] 0.02.183.854 I slot print_timing: id  0 | task 0 |        eval time =     719.99 ms /    95 tokens (    7.66 ms per token,   130.56 tokens per second)
+[45627] 0.02.183.854 I slot print_timing: id  0 | task 0 |       total time =     783.76 ms /   728 tokens
+[45627] 0.02.183.855 I slot print_timing: id  0 | task 0 |    graphs reused =         94
+[45627] 0.02.183.855 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[45627] 0.02.183.886 I slot      release: id  0 | task 0 | stop processing: n_tokens = 727, truncated = 0
+15.54.206.534 I srv        unload: stopping model instance name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+[45627] 0.02.185.898 I srv    operator(): exit command received, exiting...
+[45627] 0.02.185.921 I srv    operator(): operator(): cleaning up before exit...
+15.54.344.112 I srv           run: instance name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 exited with status 0
+16.16.884.139 I srv          join: request for name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M queued at position 1
+16.16.884.143 I srv  ensure_model: waiting until model name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M is fully loaded...
+16.16.884.144 I srv  ensure_model: slot available, loading queued model name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+16.16.884.204 I srv          load: spawning server instance with name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M on port 38387
+16.16.884.219 I srv          load: spawning server instance with args:
+16.16.884.220 I srv          load:   /home/denis/.local/bin/llama
+16.16.884.220 I srv          load:   serve
+16.16.884.220 I srv          load:   --host
+16.16.884.220 I srv          load:   127.0.0.1
+16.16.884.220 I srv          load:   --log-colors
+16.16.884.220 I srv          load:   off
+16.16.884.220 I srv          load:   --port
+16.16.884.220 I srv          load:   38387
+16.16.884.220 I srv          load:   --alias
+16.16.884.220 I srv          load:   ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+16.16.884.220 I srv          load:   --ctx-size
+16.16.884.221 I srv          load:   16384
+16.16.884.221 I srv          load:   --hf-repo
+16.16.884.221 I srv          load:   ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+16.16.884.221 I srv          load:   --n-gpu-layers
+16.16.884.221 I srv          load:   99
+[38387] 0.00.035.170 I srv  llama_server: initializing ...
+[38387] 0.00.341.578 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[38387] 0.00.341.585 E gguf_init_from_file: failed to open GGUF file '' (No such file or directory)
+[38387] 0.00.342.487 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[38387] 0.00.344.495 I srv    load_model: loading model 'ggml-org/gemma-3-1b-it-GGUF:Q4_K_M'
+[38387] 0.00.747.352 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[38387] 0.01.011.975 I cmn          init: llama threadpool init, n_threads = 6
+[38387] 0.01.049.284 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[38387] 0.01.062.862 I srv  server_run_i: model loaded
+[38387] 0.01.063.792 I srv  server_on_li: listening on http://127.0.0.1:38387
+[38387] 0.01.063.867 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[38387] 0.01.068.417 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[38387] 0.01.085.059 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[38387] 0.03.587.902 I slot print_timing: id  0 | task 0 | prompt eval time =      76.08 ms /   670 tokens (    0.11 ms per token,  8806.29 tokens per second)
+[38387] 0.03.587.905 I slot print_timing: id  0 | task 0 |        eval time =    2426.75 ms /   562 tokens (    4.33 ms per token,   231.17 tokens per second)
+[38387] 0.03.587.905 I slot print_timing: id  0 | task 0 |       total time =    2502.83 ms /  1232 tokens
+[38387] 0.03.587.906 I slot print_timing: id  0 | task 0 |    graphs reused =        559
+[38387] 0.03.587.906 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[38387] 0.03.587.946 I slot      release: id  0 | task 0 | stop processing: n_tokens = 1231, truncated = 0
+16.20.516.357 I srv        unload: stopping model instance name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+[38387] 0.03.589.912 I srv    operator(): exit command received, exiting...
+[38387] 0.03.589.935 I srv    operator(): operator(): cleaning up before exit...
+16.20.629.609 I srv           run: instance name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M exited with status 0
+16.23.529.286 I srv          join: request for name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M queued at position 1
+16.23.529.289 I srv  ensure_model: waiting until model name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M is fully loaded...
+16.23.529.290 I srv  ensure_model: slot available, loading queued model name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+16.23.529.329 I srv          load: spawning server instance with name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M on port 40121
+16.23.529.338 I srv          load: spawning server instance with args:
+16.23.529.339 I srv          load:   /home/denis/.local/bin/llama
+16.23.529.339 I srv          load:   serve
+16.23.529.339 I srv          load:   --host
+16.23.529.339 I srv          load:   127.0.0.1
+16.23.529.339 I srv          load:   --log-colors
+16.23.529.339 I srv          load:   off
+16.23.529.339 I srv          load:   --port
+16.23.529.339 I srv          load:   40121
+16.23.529.339 I srv          load:   --alias
+16.23.529.339 I srv          load:   ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+16.23.529.339 I srv          load:   --ctx-size
+16.23.529.340 I srv          load:   16384
+16.23.529.340 I srv          load:   --hf-repo
+16.23.529.340 I srv          load:   ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+16.23.529.340 I srv          load:   --n-gpu-layers
+16.23.529.340 I srv          load:   99
+[40121] 0.00.032.329 I srv  llama_server: initializing ...
+[40121] 0.00.321.568 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[40121] 0.00.321.574 E gguf_init_from_file: failed to open GGUF file '' (No such file or directory)
+[40121] 0.00.322.604 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[40121] 0.00.324.544 I srv    load_model: loading model 'ggml-org/gemma-3-1b-it-GGUF:Q4_K_M'
+[40121] 0.00.708.989 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[40121] 0.00.839.386 I cmn          init: llama threadpool init, n_threads = 6
+[40121] 0.00.876.848 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[40121] 0.00.880.050 I srv  server_run_i: model loaded
+[40121] 0.00.881.020 I srv  server_on_li: listening on http://127.0.0.1:40121
+[40121] 0.00.881.086 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[40121] 0.00.885.505 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[40121] 0.00.902.046 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[40121] 0.02.540.066 I slot print_timing: id  0 | task 0 | prompt eval time =      72.27 ms /   594 tokens (    0.12 ms per token,  8218.72 tokens per second)
+[40121] 0.02.540.069 I slot print_timing: id  0 | task 0 |        eval time =    1565.73 ms /   363 tokens (    4.33 ms per token,   231.20 tokens per second)
+[40121] 0.02.540.069 I slot print_timing: id  0 | task 0 |       total time =    1638.01 ms /   957 tokens
+[40121] 0.02.540.070 I slot print_timing: id  0 | task 0 |    graphs reused =        361
+[40121] 0.02.540.070 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[40121] 0.02.540.095 I slot      release: id  0 | task 0 | stop processing: n_tokens = 956, truncated = 0
+16.26.112.045 I srv        unload: stopping model instance name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+[40121] 0.02.542.009 I srv    operator(): exit command received, exiting...
+[40121] 0.02.542.037 I srv    operator(): operator(): cleaning up before exit...
+16.26.227.983 I srv           run: instance name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M exited with status 0
+17.11.626.224 I srv          join: request for name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M queued at position 1
+17.11.626.226 I srv  ensure_model: waiting until model name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M is fully loaded...
+17.11.626.227 I srv  ensure_model: slot available, loading queued model name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+17.11.626.265 I srv          load: spawning server instance with name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M on port 51373
+17.11.626.277 I srv          load: spawning server instance with args:
+17.11.626.277 I srv          load:   /home/denis/.local/bin/llama
+17.11.626.278 I srv          load:   serve
+17.11.626.278 I srv          load:   --host
+17.11.626.278 I srv          load:   127.0.0.1
+17.11.626.278 I srv          load:   --log-colors
+17.11.626.278 I srv          load:   off
+17.11.626.278 I srv          load:   --port
+17.11.626.278 I srv          load:   51373
+17.11.626.279 I srv          load:   --alias
+17.11.626.279 I srv          load:   ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+17.11.626.279 I srv          load:   --ctx-size
+17.11.626.279 I srv          load:   16384
+17.11.626.279 I srv          load:   --hf-repo
+17.11.626.279 I srv          load:   ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+17.11.626.279 I srv          load:   --n-gpu-layers
+17.11.626.280 I srv          load:   99
+[51373] 0.00.033.285 I srv  llama_server: initializing ...
+[51373] 0.00.447.087 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[51373] 0.00.447.093 E gguf_init_from_file: failed to open GGUF file '' (No such file or directory)
+[51373] 0.00.447.888 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[51373] 0.00.449.768 I srv    load_model: loading model 'ggml-org/gemma-3-1b-it-GGUF:Q4_K_M'
+[51373] 0.00.826.684 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[51373] 0.00.957.407 I cmn          init: llama threadpool init, n_threads = 6
+[51373] 0.00.995.308 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[51373] 0.00.998.500 I srv  server_run_i: model loaded
+[51373] 0.00.999.401 I srv  server_on_li: listening on http://127.0.0.1:51373
+[51373] 0.00.999.472 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[51373] 0.01.004.105 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[51373] 0.01.020.438 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[51373] 0.03.740.706 I slot print_timing: id  0 | task 0 | prompt eval time =      73.58 ms /   626 tokens (    0.12 ms per token,  8507.98 tokens per second)
+[51373] 0.03.740.709 I slot print_timing: id  0 | task 0 |        eval time =    2646.68 ms /   611 tokens (    4.34 ms per token,   230.48 tokens per second)
+[51373] 0.03.740.710 I slot print_timing: id  0 | task 0 |       total time =    2720.26 ms /  1237 tokens
+[51373] 0.03.740.710 I slot print_timing: id  0 | task 0 |    graphs reused =        608
+[51373] 0.03.740.711 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[51373] 0.03.740.750 I slot      release: id  0 | task 0 | stop processing: n_tokens = 1236, truncated = 0
+17.15.408.924 I srv        unload: stopping model instance name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+[51373] 0.03.742.749 I srv    operator(): exit command received, exiting...
+[51373] 0.03.742.782 I srv    operator(): operator(): cleaning up before exit...
+17.15.531.573 I srv           run: instance name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M exited with status 0
+17.24.737.305 I srv          join: request for name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M queued at position 1
+17.24.737.308 I srv  ensure_model: waiting until model name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M is fully loaded...
+17.24.737.309 I srv  ensure_model: slot available, loading queued model name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+17.24.737.351 I srv          load: spawning server instance with name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M on port 45603
+17.24.737.363 I srv          load: spawning server instance with args:
+17.24.737.363 I srv          load:   /home/denis/.local/bin/llama
+17.24.737.364 I srv          load:   serve
+17.24.737.364 I srv          load:   --host
+17.24.737.364 I srv          load:   127.0.0.1
+17.24.737.365 I srv          load:   --log-colors
+17.24.737.365 I srv          load:   off
+17.24.737.365 I srv          load:   --port
+17.24.737.365 I srv          load:   45603
+17.24.737.365 I srv          load:   --alias
+17.24.737.365 I srv          load:   ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+17.24.737.365 I srv          load:   --ctx-size
+17.24.737.365 I srv          load:   16384
+17.24.737.365 I srv          load:   --hf-repo
+17.24.737.365 I srv          load:   ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+17.24.737.365 I srv          load:   --n-gpu-layers
+17.24.737.366 I srv          load:   99
+[45603] 0.00.033.899 I srv  llama_server: initializing ...
+[45603] 0.00.310.255 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[45603] 0.00.310.261 E gguf_init_from_file: failed to open GGUF file '' (No such file or directory)
+[45603] 0.00.311.055 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[45603] 0.00.312.959 I srv    load_model: loading model 'ggml-org/gemma-3-1b-it-GGUF:Q4_K_M'
+[45603] 0.00.689.426 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[45603] 0.00.820.082 I cmn          init: llama threadpool init, n_threads = 6
+[45603] 0.00.857.815 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[45603] 0.00.860.985 I srv  server_run_i: model loaded
+[45603] 0.00.861.888 I srv  server_on_li: listening on http://127.0.0.1:45603
+[45603] 0.00.861.957 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[45603] 0.00.865.953 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[45603] 0.00.882.407 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[45603] 0.03.014.080 I slot print_timing: id  0 | task 0 | prompt eval time =      72.16 ms /   590 tokens (    0.12 ms per token,  8176.61 tokens per second)
+[45603] 0.03.014.083 I slot print_timing: id  0 | task 0 |        eval time =    2059.50 ms /   474 tokens (    4.35 ms per token,   229.67 tokens per second)
+[45603] 0.03.014.083 I slot print_timing: id  0 | task 0 |       total time =    2131.66 ms /  1064 tokens
+[45603] 0.03.014.084 I slot print_timing: id  0 | task 0 |    graphs reused =        471
+[45603] 0.03.014.084 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[45603] 0.03.014.114 I slot      release: id  0 | task 0 | stop processing: n_tokens = 1063, truncated = 0
+17.27.795.109 I srv        unload: stopping model instance name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+[45603] 0.03.016.255 I srv    operator(): exit command received, exiting...
+[45603] 0.03.016.283 I srv    operator(): operator(): cleaning up before exit...
+17.27.916.406 I srv           run: instance name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M exited with status 0
+17.32.472.799 I srv          join: request for name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M queued at position 1
+17.32.472.801 I srv  ensure_model: waiting until model name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M is fully loaded...
+17.32.472.803 I srv  ensure_model: slot available, loading queued model name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+17.32.472.847 I srv          load: spawning server instance with name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M on port 54545
+17.32.472.858 I srv          load: spawning server instance with args:
+17.32.472.858 I srv          load:   /home/denis/.local/bin/llama
+17.32.472.858 I srv          load:   serve
+17.32.472.858 I srv          load:   --host
+17.32.472.859 I srv          load:   127.0.0.1
+17.32.472.859 I srv          load:   --log-colors
+17.32.472.859 I srv          load:   off
+17.32.472.859 I srv          load:   --port
+17.32.472.859 I srv          load:   54545
+17.32.472.859 I srv          load:   --alias
+17.32.472.859 I srv          load:   ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+17.32.472.859 I srv          load:   --ctx-size
+17.32.472.860 I srv          load:   16384
+17.32.472.860 I srv          load:   --hf-repo
+17.32.472.860 I srv          load:   ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+17.32.472.860 I srv          load:   --n-gpu-layers
+17.32.472.860 I srv          load:   99
+[54545] 0.00.031.454 I srv  llama_server: initializing ...
+[54545] 0.00.325.006 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[54545] 0.00.325.015 E gguf_init_from_file: failed to open GGUF file '' (No such file or directory)
+[54545] 0.00.325.951 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[54545] 0.00.327.862 I srv    load_model: loading model 'ggml-org/gemma-3-1b-it-GGUF:Q4_K_M'
+[54545] 0.00.738.323 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[54545] 0.00.868.650 I cmn          init: llama threadpool init, n_threads = 6
+[54545] 0.00.906.357 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[54545] 0.00.909.528 I srv  server_run_i: model loaded
+[54545] 0.00.910.526 I srv  server_on_li: listening on http://127.0.0.1:54545
+[54545] 0.00.910.591 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[54545] 0.00.915.450 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[54545] 0.00.931.633 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[54545] 0.04.009.337 I slot print_timing: id  0 | task 0 | n_gen =    695, tg = 231.18 t/s, tg_3s = 231.51 t/s
+[54545] 0.07.012.100 I slot print_timing: id  0 | task 0 | n_gen =   1387, tg = 230.82 t/s, tg_3s = 230.45 t/s
+17.39.873.735 E srv    operator(): http client error: Failed to read connection
+[54545] 0.07.365.273 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[54545] 0.07.365.360 W srv          stop: cancel task, id_task = 0
+[54545] 0.07.381.478 I slot launch_slot_: id  1 | task 1472 | processing task, is_child = 0
+[54545] 0.07.381.482 I slot      release: id  0 | task 0 | stop processing: n_tokens = 2127, truncated = 0
+[54545] 0.09.951.434 I slot print_timing: id  1 | task 1472 | prompt eval time =      47.47 ms /   660 tokens (    0.07 ms per token, 13902.64 tokens per second)
+[54545] 0.09.951.437 I slot print_timing: id  1 | task 1472 |        eval time =    2522.47 ms /   514 tokens (    4.92 ms per token,   203.37 tokens per second)
+[54545] 0.09.951.437 I slot print_timing: id  1 | task 1472 |       total time =    2569.94 ms /  1174 tokens
+[54545] 0.09.951.438 I slot print_timing: id  1 | task 1472 |    graphs reused =       1969
+[54545] 0.09.951.438 I slot print_timing: id  1 | task 1472 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[54545] 0.09.951.468 I slot      release: id  1 | task 1472 | stop processing: n_tokens = 1173, truncated = 0
+[54545] 0.22.365.178 I slot       select: id  2 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[54545] 0.22.381.294 I slot launch_slot_: id  2 | task 1991 | processing task, is_child = 0
+[54545] 0.24.584.282 I slot print_timing: id  2 | task 1991 | prompt eval time =      44.67 ms /   578 tokens (    0.08 ms per token, 12938.17 tokens per second)
+[54545] 0.24.584.284 I slot print_timing: id  2 | task 1991 |        eval time =    2145.42 ms /   494 tokens (    4.35 ms per token,   229.79 tokens per second)
+[54545] 0.24.584.285 I slot print_timing: id  2 | task 1991 |       total time =    2190.09 ms /  1072 tokens
+[54545] 0.24.584.285 I slot print_timing: id  2 | task 1991 |    graphs reused =       2459
+[54545] 0.24.584.285 I slot print_timing: id  2 | task 1991 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[54545] 0.24.584.311 I slot      release: id  2 | task 1991 | stop processing: n_tokens = 1071, truncated = 0
+[54545] 0.27.725.828 I slot       select: id  3 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[54545] 0.27.742.690 I slot launch_slot_: id  3 | task 2489 | processing task, is_child = 0
+[54545] 0.30.118.446 I slot print_timing: id  3 | task 2489 | prompt eval time =      47.29 ms /   637 tokens (    0.07 ms per token, 13470.93 tokens per second)
+[54545] 0.30.118.448 I slot print_timing: id  3 | task 2489 |        eval time =    2322.46 ms /   537 tokens (    4.33 ms per token,   230.79 tokens per second)
+[54545] 0.30.118.449 I slot print_timing: id  3 | task 2489 |       total time =    2369.75 ms /  1174 tokens
+[54545] 0.30.118.449 I slot print_timing: id  3 | task 2489 |    graphs reused =       2992
+[54545] 0.30.118.449 I slot print_timing: id  3 | task 2489 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[54545] 0.30.118.481 I slot      release: id  3 | task 2489 | stop processing: n_tokens = 1173, truncated = 0
+[54545] 1.04.722.960 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = 1772588367
+[54545] 1.04.740.775 I slot launch_slot_: id  0 | task 3030 | processing task, is_child = 0
+[54545] 1.06.571.816 I slot print_timing: id  0 | task 3030 | prompt eval time =      52.14 ms /   741 tokens (    0.07 ms per token, 14212.56 tokens per second)
+[54545] 1.06.571.818 I slot print_timing: id  0 | task 3030 |        eval time =    1755.47 ms /   405 tokens (    4.35 ms per token,   230.14 tokens per second)
+[54545] 1.06.571.818 I slot print_timing: id  0 | task 3030 |       total time =    1807.61 ms /  1146 tokens
+[54545] 1.06.571.819 I slot print_timing: id  0 | task 3030 |    graphs reused =       3393
+[54545] 1.06.571.819 I slot print_timing: id  0 | task 3030 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[54545] 1.06.571.855 I slot      release: id  0 | task 3030 | stop processing: n_tokens = 1145, truncated = 0
+[54545] 1.09.128.541 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = 1775158354
+[54545] 1.09.144.201 I slot launch_slot_: id  1 | task 3439 | processing task, is_child = 0
+[54545] 1.12.103.885 I slot print_timing: id  1 | task 3439 | prompt eval time =      52.09 ms /   759 tokens (    0.07 ms per token, 14569.54 tokens per second)
+[54545] 1.12.103.887 I slot print_timing: id  1 | task 3439 |        eval time =    2901.95 ms /   670 tokens (    4.34 ms per token,   230.53 tokens per second)
+[54545] 1.12.103.888 I slot print_timing: id  1 | task 3439 |       total time =    2954.04 ms /  1429 tokens
+[54545] 1.12.103.888 I slot print_timing: id  1 | task 3439 |    graphs reused =       4058
+[54545] 1.12.103.888 I slot print_timing: id  1 | task 3439 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[54545] 1.12.103.926 I slot      release: id  1 | task 3439 | stop processing: n_tokens = 1428, truncated = 0
+[54545] 1.14.663.247 I slot       select: id  2 | task -1 | selected slot by LRU, n_tokens = 0, t_last = 1789791196
+[54545] 1.14.681.160 I slot launch_slot_: id  2 | task 4113 | processing task, is_child = 0
+[54545] 1.17.185.367 I slot print_timing: id  2 | task 4113 | prompt eval time =      45.95 ms /   609 tokens (    0.08 ms per token, 13252.09 tokens per second)
+[54545] 1.17.185.369 I slot print_timing: id  2 | task 4113 |        eval time =    2451.72 ms /   566 tokens (    4.34 ms per token,   230.45 tokens per second)
+[54545] 1.17.185.370 I slot print_timing: id  2 | task 4113 |       total time =    2497.67 ms /  1175 tokens
+[54545] 1.17.185.370 I slot print_timing: id  2 | task 4113 |    graphs reused =       4620
+[54545] 1.17.185.371 I slot print_timing: id  2 | task 4113 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[54545] 1.17.185.405 I slot      release: id  2 | task 4113 | stop processing: n_tokens = 1174, truncated = 0
+18.59.138.215 I srv        unload: stopping model instance name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M
+[54545] 1.26.625.570 I srv    operator(): exit command received, exiting...
+[54545] 1.26.625.607 I srv    operator(): operator(): cleaning up before exit...
+18.59.138.774 I srv          join: request for name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 queued at position 1
+18.59.138.777 I srv  ensure_model: waiting until model name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 is fully loaded...
+18.59.138.778 I srv  ensure_model: slot available, loading queued model name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+18.59.138.820 I srv          load: spawning server instance with name=ggml-org/LFM3-Omni-2B-GGUF:Q8_0 on port 39879
+18.59.138.830 I srv          load: spawning server instance with args:
+18.59.138.830 I srv          load:   /home/denis/.local/bin/llama
+18.59.138.830 I srv          load:   serve
+18.59.138.830 I srv          load:   --host
+18.59.138.830 I srv          load:   127.0.0.1
+18.59.138.831 I srv          load:   --log-colors
+18.59.138.831 I srv          load:   off
+18.59.138.831 I srv          load:   --port
+18.59.138.831 I srv          load:   39879
+18.59.138.833 I srv          load:   --alias
+18.59.138.833 I srv          load:   ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+18.59.138.833 I srv          load:   --ctx-size
+18.59.138.834 I srv          load:   16384
+18.59.138.834 I srv          load:   --hf-repo
+18.59.138.834 I srv          load:   ggml-org/LFM3-Omni-2B-GGUF:Q8_0
+18.59.138.834 I srv          load:   --n-gpu-layers
+18.59.138.834 I srv          load:   99
+[39879] 0.00.041.135 I srv  llama_server: initializing ...
+18.59.272.412 I srv           run: instance name=ggml-org/gemma-3-1b-it-GGUF:Q4_K_M exited with status 0
+[39879] 0.00.502.221 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[39879] 0.00.502.228 E gguf_init_from_file: failed to open GGUF file '' (No such file or directory)
+[39879] 0.00.503.039 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[39879] 0.00.505.378 I srv    load_model: loading model 'ggml-org/LFM3-Omni-2B-GGUF:Q8_0'
+[39879] 0.01.074.935 I cmn          init: llama threadpool init, n_threads = 6
+[39879] 0.01.257.665 W init_audio: audio input is in experimental stage and may have reduced quality:
+[39879]     https://github.com/ggml-org/llama.cpp/discussions/13759
+[39879] 0.01.257.718 I srv    load_model: loaded multimodal model, '/home/denis/.cache/huggingface/hub/models--ggml-org--LFM3-Omni-2B-GGUF/snapshots/2f70c31c9acef16540a7e194e9e70baf9ef33b9d/mmproj-LFM3-Omni-2B-Q8_0.gguf'
+[39879] 0.01.267.970 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[39879] 0.01.270.099 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+[39879] 0.01.270.108 I srv  server_run_i: model loaded
+[39879] 0.01.271.029 I srv  server_on_li: listening on http://127.0.0.1:39879
+[39879] 0.01.271.101 I srv    operator(): child server monitoring thread started, waiting for EOF on stdin...
+[39879] 0.01.272.485 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[39879] 0.01.279.089 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+[39879] 0.02.294.087 I slot print_timing: id  0 | task 0 | prompt eval time =      64.74 ms /   659 tokens (    0.10 ms per token, 10179.81 tokens per second)
+[39879] 0.02.294.089 I slot print_timing: id  0 | task 0 |        eval time =     950.25 ms /   125 tokens (    7.66 ms per token,   130.49 tokens per second)
+[39879] 0.02.294.090 I slot print_timing: id  0 | task 0 |       total time =    1014.98 ms /   784 tokens
+[39879] 0.02.294.090 I slot print_timing: id  0 | task 0 |    graphs reused =        123
+[39879] 0.02.294.090 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[39879] 0.02.294.119 I slot      release: id  0 | task 0 | stop processing: n_tokens = 783, truncated = 0
+[39879] 0.06.357.848 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[39879] 0.06.365.201 I slot launch_slot_: id  1 | task 129 | processing task, is_child = 0
+[39879] 0.07.453.278 I slot print_timing: id  1 | task 129 | prompt eval time =      63.65 ms /   638 tokens (    0.10 ms per token, 10024.35 tokens per second)
+[39879] 0.07.453.281 I slot print_timing: id  1 | task 129 |        eval time =    1019.96 ms /   134 tokens (    7.67 ms per token,   130.40 tokens per second)
+[39879] 0.07.453.282 I slot print_timing: id  1 | task 129 |       total time =    1083.61 ms /   772 tokens
+[39879] 0.07.453.282 I slot print_timing: id  1 | task 129 |    graphs reused =        254
+[39879] 0.07.453.283 I slot print_timing: id  1 | task 129 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[39879] 0.07.453.312 I slot      release: id  1 | task 129 | stop processing: n_tokens = 771, truncated = 0
+[39879] 0.11.873.279 I slot       select: id  2 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[39879] 0.11.881.228 I slot launch_slot_: id  2 | task 267 | processing task, is_child = 0
+[39879] 0.13.263.394 I slot print_timing: id  2 | task 267 | prompt eval time =      65.88 ms /   670 tokens (    0.10 ms per token, 10169.54 tokens per second)
+[39879] 0.13.263.397 I slot print_timing: id  2 | task 267 |        eval time =    1312.52 ms /   172 tokens (    7.68 ms per token,   130.28 tokens per second)
+[39879] 0.13.263.397 I slot print_timing: id  2 | task 267 |       total time =    1378.40 ms /   842 tokens
+[39879] 0.13.263.398 I slot print_timing: id  2 | task 267 |    graphs reused =        423
+[39879] 0.13.263.398 I slot print_timing: id  2 | task 267 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[39879] 0.13.263.426 I slot      release: id  2 | task 267 | stop processing: n_tokens = 841, truncated = 0
+[39879] 0.14.448.805 I slot       select: id  3 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[39879] 0.14.457.499 I slot launch_slot_: id  3 | task 443 | processing task, is_child = 0
+[39879] 0.16.379.899 I slot print_timing: id  3 | task 443 | prompt eval time =      66.19 ms /   703 tokens (    0.09 ms per token, 10620.94 tokens per second)
+[39879] 0.16.379.902 I slot print_timing: id  3 | task 443 |        eval time =    1852.09 ms /   242 tokens (    7.69 ms per token,   130.12 tokens per second)
+[39879] 0.16.379.903 I slot print_timing: id  3 | task 443 |       total time =    1918.28 ms /   945 tokens
+[39879] 0.16.379.903 I slot print_timing: id  3 | task 443 |    graphs reused =        662
+[39879] 0.16.379.904 I slot print_timing: id  3 | task 443 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[39879] 0.16.379.939 I slot      release: id  3 | task 443 | stop processing: n_tokens = 944, truncated = 0
+[39879] 0.18.031.369 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = 1854169447
+[39879] 0.18.040.800 I slot launch_slot_: id  0 | task 689 | processing task, is_child = 0
+[39879] 0.19.517.461 I slot print_timing: id  0 | task 689 | prompt eval time =      59.27 ms /   587 tokens (    0.10 ms per token,  9904.00 tokens per second)
+[39879] 0.19.517.464 I slot print_timing: id  0 | task 689 |        eval time =    1412.04 ms /   185 tokens (    7.67 ms per token,   130.31 tokens per second)
+[39879] 0.19.517.465 I slot print_timing: id  0 | task 689 |       total time =    1471.31 ms /   772 tokens
+[39879] 0.19.517.465 I slot print_timing: id  0 | task 689 |    graphs reused =        844
+[39879] 0.19.517.466 I slot print_timing: id  0 | task 689 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[39879] 0.19.517.495 I slot      release: id  0 | task 689 | stop processing: n_tokens = 771, truncated = 0
+[39879] 0.20.740.071 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = 1859328641
+[39879] 0.20.748.982 I slot launch_slot_: id  1 | task 878 | processing task, is_child = 0
+[39879] 0.22.171.986 I slot print_timing: id  1 | task 878 | prompt eval time =      62.99 ms /   664 tokens (    0.09 ms per token, 10541.52 tokens per second)
+[39879] 0.22.171.988 I slot print_timing: id  1 | task 878 |        eval time =    1356.25 ms /   178 tokens (    7.66 ms per token,   130.51 tokens per second)
+[39879] 0.22.171.989 I slot print_timing: id  1 | task 878 |       total time =    1419.24 ms /   842 tokens
+[39879] 0.22.171.989 I slot print_timing: id  1 | task 878 |    graphs reused =       1019
+[39879] 0.22.171.990 I slot print_timing: id  1 | task 878 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[39879] 0.22.172.019 I slot      release: id  1 | task 878 | stop processing: n_tokens = 841, truncated = 0
+[39879] 0.24.434.579 I slot       select: id  2 | task -1 | selected slot by LRU, n_tokens = 0, t_last = 1865138755
+[39879] 0.24.444.311 I slot launch_slot_: id  2 | task 1060 | processing task, is_child = 0
+[39879] 0.26.171.004 I slot print_timing: id  2 | task 1060 | prompt eval time =      63.59 ms /   587 tokens (    0.11 ms per token,  9231.01 tokens per second)
+[39879] 0.26.171.006 I slot print_timing: id  2 | task 1060 |        eval time =    1658.86 ms /   217 tokens (    7.68 ms per token,   130.21 tokens per second)
+[39879] 0.26.171.007 I slot print_timing: id  2 | task 1060 |       total time =    1722.44 ms /   804 tokens
+[39879] 0.26.171.007 I slot print_timing: id  2 | task 1060 |    graphs reused =       1233
+[39879] 0.26.171.008 I slot print_timing: id  2 | task 1060 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[39879] 0.26.171.033 I slot      release: id  2 | task 1060 | stop processing: n_tokens = 803, truncated = 0
