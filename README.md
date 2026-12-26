@@ -29,6 +29,13 @@ Redémarrez ComfyUI. Le nœud llama.cpp demande une version récente de ComfyUI 
 
 Format : un prompt par ligne CSV, dans la première colonne. Mettez entre guillemets un prompt qui contient des virgules ou plusieurs lignes.
 
+## ⚡ FMJ-LLM-Prompt
+
+Choisit **un** prompt système parmi les CSV des catégories dont le nom commence par « Prompt LLM ». Le menu « Catégorie » limite la liste à l’une d’elles.
+Reliez `system_prompt` → `system_prompt` et `user_prompt` → `prompt` du nœud llama.cpp.
+Variables reconnues : `{{original_prompt}}` (l’entrée `idea`, à relier à un nœud de texte), `{{aspect_ratio}}`, `{{width}}`, `{{height}}` ; sections `[META]` (ignorée), `[SYSTEM]`, `[USER]`.
+Si vous renseignez `width` / `height` ici, laissez ceux du nœud llama.cpp à 0.
+
 ## 🦙 FMJ-llama.cpp Chat
 
 Nécessite [llama.cpp](https://github.com/ggml-org/llama.cpp). Adresse par défaut : `http://127.0.0.1:9931` (modifiable dans le nœud, ou variable `LLAMACPP_SERVER`).

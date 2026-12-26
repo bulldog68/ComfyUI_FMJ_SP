@@ -8,6 +8,7 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
 const NODE_NAME = "FMJ_SpeedPromptPro";
+const LLM_NODE_NAME = "FMJ_LLMPrompt";
 const MODES = ["disabled", "random", "increment", "decrement"];
 const ALL = "(toutes)";
 
@@ -36,6 +37,8 @@ function proNodes() {
 
 function refreshAllNodes(tree) {
     proNodes().forEach((n) => n.fmjRefresh?.(tree));
+    // le node LLM n'a que des listes : ComfyUI sait les rafraîchir
+    if ((app.graph?._nodes || []).some((n) => n.comfyClass === LLM_NODE_NAME)) app.refreshComboInNodes?.();
 }
 
 /* ------------------------------------------------------------ DOM helper --- */
@@ -450,11 +453,42 @@ function openManager() {
                .catch((e) => say(`Impossible de charger les catégories : ${e.message}`, true));
 }
 
+/* ------------------------------------------- Node LLM : menu « Catégorie » --- */
+const categoryOf = (label) => (String(label).includes(" › ") ? String(label).split(" › ")[0] : "");
+
+function addCategoryFilter(node) {
+    const tpl = node.widgets?.find((w) => w.name === "template");
+    const cat = node.widgets?.find((w) => w.name === "category");
+    if (!tpl || !cat) return;
+    let all = tpl.options.values || [];
+    cat.label = "Catégorie";
+    const original = cat.callback;
+    cat.callback = function () {
+        original?.apply(this, arguments);
+        const list = tpl.options.values;
+        if (!list.includes(tpl.value)) tpl.value = list.find(categoryOf) ?? list[0];
+        node.setDirtyCanvas(true, true);
+    };
+    // la liste des prompts est filtrée ; « R » (rafraîchissement) continue de remplacer la liste complète
+    Object.defineProperty(tpl.options, "values", { configurable: true, enumerable: true,
+        set: (v) => { all = v; },
+        get: () => (cat.value === ALL ? all : all.filter((v) => !categoryOf(v) || categoryOf(v) === cat.value)) });
+}
+
 /* ------------------------------------------------------------------- Node --- */
 app.registerExtension({
     name: "FMJ.SP.Pro",
 
     async beforeRegisterNodeDef(nodeType, nodeData) {
+        if (nodeData.name === LLM_NODE_NAME) {
+            const created = nodeType.prototype.onNodeCreated;
+            nodeType.prototype.onNodeCreated = function () {
+                const result = created?.apply(this, arguments);
+                addCategoryFilter(this);
+                this.addWidget("button", "🛠 Gérer catégories & CSV", null, () => openManager(), { serialize: false });
+                return result;
+            };
+        }
         if (nodeData.name !== NODE_NAME) return;
 
         const onNodeCreated = nodeType.prototype.onNodeCreated;

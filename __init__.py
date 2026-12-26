@@ -24,6 +24,12 @@ except Exception as _e:
     print(f"[ComfyUI_FMJ_SP] Node llama.cpp non chargé ({_e}). "
           "Mettez ComfyUI à jour (comfy_api.latest requis).")
 
+# --- ⚡ FMJ-LLM-Prompt (un prompt système pour le node llama.cpp) ---
+from .fmj_llm_prompt import FMJLLMPrompt
+
+NODE_CLASS_MAPPINGS["FMJ_LLMPrompt"] = FMJLLMPrompt
+NODE_DISPLAY_NAME_MAPPINGS["FMJ_LLMPrompt"] = "⚡ FMJ-LLM-Prompt"
+
 # Routes HTTP utilisées par l'interface du node (liste / création / suppression)
 try:
     from server import PromptServer
