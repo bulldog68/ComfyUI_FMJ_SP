@@ -1,6 +1,6 @@
 [project]
 name = "ComfyUI_FMJ_SP"
-description = "Generate random prompts easily for FMJ."
+description = "CSV prompt builder and local llama.cpp chat (text and images) nodes for ComfyUI."
 version = "1.7"
 license = { file = "LICENSE" }
 

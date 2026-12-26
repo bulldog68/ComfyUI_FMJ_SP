@@ -1,0 +1,12 @@
+{
+  "auto_start": false,
+  "model": "ggml-org/LFM3-Omni-2B-GGUF:Q8_0",
+  "default": "routeur",
+  "profiles": {
+    "routeur": ["llama", "serve", "-ngl", "99", "-c", "16384"],
+    "modele-unique": [
+      "llama-server", "-hf", "ggml-org/gemma-4-E4B-it-GGUF",
+      "--jinja", "-ngl", "99", "-c", "8192"
+    ]
+  }
+}
