@@ -579,7 +579,8 @@ app.registerExtension({
             const filter = this.fmjFilter?.value ?? ALL;
             let hidden = 0;
             for (const w of this.fmjDynamicWidgets()) {
-                const outOfFilter = filter !== ALL && w.fmjCategory !== filter;
+                // Un menu actif reste toujours visible, même hors du filtre : il contribue au prompt
+                const outOfFilter = filter !== ALL && w.fmjCategory !== filter && w.value === "disabled";
                 const isDisabled = hideDisabled && w.value === "disabled";
                 w.hidden = outOfFilter || isDisabled;
                 if (isDisabled && !outOfFilter) hidden++;
