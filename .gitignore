@@ -1,0 +1,10 @@
+# fichiers générés
+__pycache__/
+*.pyc
+
+# réglages et journaux propres à chaque machine
+llama_server.log
+
+# corbeille et compteurs de FMJ-Speed-Prompt Pro
+csv/.trash/
+csv/.fmj_counters.json
