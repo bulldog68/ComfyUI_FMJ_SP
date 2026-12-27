@@ -14,6 +14,7 @@ import http.client
 import json
 import os
 import shlex
+import shutil
 import socket
 import subprocess
 import threading
@@ -38,12 +39,67 @@ class LauncherError(RuntimeError):
 
 
 # --------------------------------------------------------------------------- #
+# Détection de llama.cpp et création de la configuration
+# --------------------------------------------------------------------------- #
+# « llama-server » (binaire classique) ou « llama » (binaire unifié, sous-commande serve)
+_BINARIES = ("llama-server", "llama")
+_SEARCH_DIRS = (
+    "~/.local/bin", "~/llama.cpp/build/bin", "~/llama.cpp/build/bin/Release",
+    "/usr/local/bin", "/opt/homebrew/bin",
+    "%LOCALAPPDATA%/Microsoft/WinGet/Links",
+)
+
+
+def find_llama():
+    """Chemin absolu de llama.cpp sur cette machine, ou None."""
+    for name in _BINARIES:
+        found = shutil.which(name)
+        if found:
+            return os.path.abspath(found)
+    exe = ".exe" if os.name == "nt" else ""
+    for folder in _SEARCH_DIRS:
+        folder = os.path.expanduser(os.path.expandvars(folder))
+        for name in _BINARIES:
+            path = os.path.join(folder, name + exe)
+            if os.path.isabs(path) and os.path.isfile(path) and os.access(path, os.X_OK):
+                return path
+    return None
+
+
+def create_config():
+    """
+    Écrit llama_server.json s'il n'existe pas et que llama.cpp est trouvé.
+    N'écrase jamais un fichier existant. auto_start reste à false : c'est
+    l'utilisateur qui active le démarrage automatique.
+    """
+    if os.path.exists(CONFIG_FILE):
+        return False
+    binary = find_llama()
+    if not binary:
+        return False
+    command = [binary]
+    if os.path.splitext(os.path.basename(binary))[0].lower() == "llama":
+        command.append("serve")
+    command += ["-ngl", "99", "-c", "16384"]
+    data = {"auto_start": False, "default": "routeur", "profiles": {"routeur": command}}
+    try:
+        with open(CONFIG_FILE, "x", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+    except OSError as e:
+        print(f"[llama.cpp Chat] impossible d'écrire {CONFIG_FILE} : {e}")
+        return False
+    print(f"[llama.cpp Chat] llama.cpp détecté ({binary}) : {CONFIG_FILE} créé.")
+    return True
+
+
+# --------------------------------------------------------------------------- #
 # Configuration
 # --------------------------------------------------------------------------- #
 def load_config():
+    create_config()
     if not os.path.isfile(CONFIG_FILE):
         raise LauncherError(
-            "Démarrage automatique : fichier de configuration absent. Copiez "
+            "Démarrage automatique : llama.cpp introuvable. Installez-le, ou copiez "
             f"« {EXAMPLE_FILE} » en « {CONFIG_FILE} », puis adaptez la commande.")
     try:
         with open(CONFIG_FILE, "r", encoding="utf-8-sig") as f:
