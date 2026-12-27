@@ -1,12 +1,13 @@
 # ComfyUI FMJ SP
 
-Trois nœuds pour ComfyUI, sans dépendance Python à installer :
+Quatres nœuds pour ComfyUI, sans dépendance Python à installer :
 
 | Nœud | Catégorie | Rôle |
 |---|---|---|
 | ⚡ FMJ-Speed-Prompt Pro | `🌀FMJ` | Composer des prompts à partir de fichiers CSV |
 | 🦙 FMJ-llama.cpp Chat | `🌀FMJ/LLM` | Interroger un LLM local (llama.cpp), avec images |
 | ✨ FMJ-LLM-Studio | `🌀FMJ/LLM` | Interroger un LLM local (llama.cpp), avec images |
+| ⚡ FMJ-LLM-Prompt | `🌀FMJ/LLM` | Composer des prompts à partir de fichiers CSV |
 
 *English summary at the end.*
 
@@ -43,7 +44,7 @@ Si vous renseignez `width` / `height` ici, laissez ceux du nœud llama.cpp à 0.
 
 ## 🦙 FMJ-llama.cpp Chat
 
-Nécessite [llama.cpp](https://github.com/ggml-org/llama.cpp). Adresse par défaut : `http://127.0.0.1:9931` (modifiable dans le nœud, ou variable `LLAMACPP_SERVER`).
+Nécessite [llama.cpp](https://github.com/ggml-org/llama.cpp). Adresse par défaut : `http://127.0.0.1:9931` (modifiable dans le nœud, ou variable `LLAMACPP_SERVER`). Commencer par l'installer.
 
 **Entrées principales** : `model`, `prompt`, `system_prompt`, `image` à `image_4`, `width` / `height` (le ratio est calculé et ajouté au prompt).
 
