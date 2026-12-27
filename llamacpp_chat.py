@@ -49,6 +49,12 @@ AUTO_MODEL = "(auto - modèle chargé)"
 _MAX_SHRINK_ATTEMPTS = 3   # réductions automatiques d'images si le contexte est dépassé
 _MIN_IMAGE_SIDE = 256
 _MAX_LOOP_RETRIES = 2      # nouveaux essais si le modèle tourne en boucle (répétition)
+# Consigne ajoutée quand des images accompagnent un texte (réglage « prompt_priority »)
+_PRIORITY_NOTE = (
+    "The image(s) above are reference material only. The user request below has priority: "
+    "follow it, and when it conflicts with what the images show, the request wins. "
+    "Use the images only for what the request does not specify. "
+    "This note does not change the required output language or format.\n\nUSER REQUEST:\n")
 
 
 # --------------------------------------------------------------------------- #
@@ -598,6 +604,12 @@ class LlamaCppChat(io.ComfyNode):
                                default=SIZE_IN_PROMPT, advanced=True,
                                tooltip="Où ajouter la phrase des dimensions : à la fin du prompt "
                                        "utilisateur ou à la fin du prompt system."),
+                # ajouté en dernier pour ne pas décaler les valeurs des workflows enregistrés
+                io.Boolean.Input("prompt_priority", default=True,
+                                 label_on="Le texte prime sur l'image",
+                                 label_off="Image et texte à égalité",
+                                 tooltip="Avec une image, demande au modèle de suivre d'abord votre texte "
+                                         "et de n'utiliser l'image que comme référence."),
             ],
             outputs=[
                 io.String.Output(display_name="response"),
@@ -621,7 +633,7 @@ class LlamaCppChat(io.ComfyNode):
                       repeat_penalty=1.0, dry_multiplier=0.8, detect_repetition=True,
                       disable_reasoning=False, auto_start_server=False,
                       server_profile=DEFAULT_PROFILE, start_timeout=600, image=None, image_2=None, image_3=None,
-                      image_4=None) -> io.NodeOutput:
+                      image_4=None, prompt_priority=True) -> io.NodeOutput:
         url = server_url.rstrip("/") + "/v1/chat/completions"
 
         # Dimensions de l'image à générer : phrase (avec le ratio calculé) ajoutée au prompt
@@ -651,7 +663,9 @@ class LlamaCppChat(io.ComfyNode):
                         content.append({"type": "text", "text": f"Image {n} :"})
                     content.append({"type": "image_url",
                                     "image_url": {"url": _tensor_to_data_uri(frame, side)}})
-                content.append({"type": "text", "text": user_text})
+                # sans texte saisi, pas de consigne : l'image reste le sujet principal
+                note = _PRIORITY_NOTE if prompt_priority and prompt.strip() else ""
+                content.append({"type": "text", "text": note + user_text})
                 msgs.append({"role": "user", "content": content})
             else:
                 msgs.append({"role": "user", "content": user_text})
