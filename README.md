@@ -29,6 +29,10 @@ Redémarrez ComfyUI. Le nœud llama.cpp demande une version récente de ComfyUI 
 
 Format : un prompt par ligne CSV, dans la première colonne. Mettez entre guillemets un prompt qui contient des virgules ou plusieurs lignes.
 
+## ✨ FMJ-LLM-Studio
+
+Tout en un : catégorie et prompt système, appel à llama.cpp (images comprises) et réponse affichée dans le nœud. Reliez votre idée à `idea` et des images si besoin. Sorties : `response`, `reasoning`, `info`, `system_prompt`, `user_prompt`. Les réglages rares sont sous « Advanced ».
+
 ## ⚡ FMJ-LLM-Prompt
 
 Choisit **un** prompt système parmi les CSV des catégories dont le nom commence par « Prompt LLM ». Le menu « Catégorie » limite la liste à l’une d’elles.

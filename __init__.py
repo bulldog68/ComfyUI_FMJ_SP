@@ -24,6 +24,16 @@ except Exception as _e:
     print(f"[ComfyUI_FMJ_SP] Node llama.cpp non chargé ({_e}). "
           "Mettez ComfyUI à jour (comfy_api.latest requis).")
 
+# --- ✨ FMJ-LLM-Studio (prompt + llama.cpp + aperçu en un seul nœud) ---
+try:
+    from .fmj_llm_studio import FMJLLMStudio
+
+    FMJLLMStudio.GET_SCHEMA()
+    NODE_CLASS_MAPPINGS["FMJ_LLMStudio"] = FMJLLMStudio
+    NODE_DISPLAY_NAME_MAPPINGS["FMJ_LLMStudio"] = "✨ FMJ-LLM-Studio"
+except Exception as _e:
+    print(f"[ComfyUI_FMJ_SP] Node FMJ-LLM-Studio non chargé ({_e}).")
+
 # --- ⚡ FMJ-LLM-Prompt (un prompt système pour le node llama.cpp) ---
 from .fmj_llm_prompt import FMJLLMPrompt
 

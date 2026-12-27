@@ -1,22 +1,171 @@
 {
-  "id": "8f08b2ae-41f7-404e-b294-e5dd0b8da2e3",
+  "id": "462e0e2b-6f5c-4b26-903f-74c013d87e47",
   "revision": 0,
-  "last_node_id": 36,
-  "last_link_id": 51,
+  "last_node_id": 8,
+  "last_link_id": 8,
   "nodes": [
     {
-      "id": 20,
-      "type": "PreviewAny",
+      "id": 1,
+      "type": "FMJ_LLMStudio",
       "pos": [
-        -5470,
-        -3370
+        -5680,
+        -260
       ],
       "size": [
-        413.7290954589844,
-        850
+        400,
+        820
       ],
       "flags": {},
-      "order": 10,
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_FMJ_SP",
+        "ver": "b004ac10748b9bdcdb6f9fe002112902dad44126",
+        "Node name for S&R": "FMJ_LLMStudio"
+      },
+      "inputs": [
+        {
+          "name": "idea",
+          "shape": 7,
+          "type": "STRING",
+          "link": 7
+        },
+        {
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 8
+        },
+        {
+          "name": "image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_4",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "response",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "reasoning",
+          "type": "STRING",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "info",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "system_prompt",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "user_prompt",
+          "type": "STRING",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "widgets_values": [
+        "Prompt LLM Image",
+        "Prompt LLM Image › I2I Indeogram",
+        0,
+        0,
+        "http://127.0.0.1:9931",
+        "ggml-org/LFM3-Omni-2B-GGUF:Q8_0",
+        4096,
+        0.7,
+        895416794,
+        "randomize",
+        0.95,
+        300,
+        1024,
+        1,
+        true,
+        true,
+        false,
+        true,
+        false,
+        "(défaut)",
+        600,
+        "Dimensions de l'image à générer : {width} × {height} px, ratio {ratio}, largeur/hauteur = {ratio_decimal}, format {orientation}.",
+        1,
+        0.8,
+        true,
+        true,
+        "prompt utilisateur",
+        null
+      ],
+      "widgets_values_named": {
+        "category": "Prompt LLM Image",
+        "template": "Prompt LLM Image › I2I Indeogram",
+        "width": 0,
+        "height": 0,
+        "server_url": "http://127.0.0.1:9931",
+        "model": "ggml-org/LFM3-Omni-2B-GGUF:Q8_0",
+        "max_tokens": 4096,
+        "temperature": 0.7,
+        "seed": 895416794,
+        "control_after_generate": "randomize",
+        "top_p": 0.95,
+        "timeout": 300,
+        "image_max_side": 1024,
+        "max_images": 1,
+        "label_images": true,
+        "unload_previous": true,
+        "unload_after": false,
+        "disable_reasoning": true,
+        "auto_start_server": false,
+        "server_profile": "(défaut)",
+        "start_timeout": 600,
+        "size_template": "Dimensions de l'image à générer : {width} × {height} px, ratio {ratio}, largeur/hauteur = {ratio_decimal}, format {orientation}.",
+        "repeat_penalty": 1,
+        "dry_multiplier": 0.8,
+        "detect_repetition": true,
+        "auto_shrink_images": true,
+        "size_position": "prompt utilisateur",
+        "🛠 Gérer catégories & CSV": null
+      }
+    },
+    {
+      "id": 2,
+      "type": "PreviewAny",
+      "pos": [
+        -5180,
+        -260
+      ],
+      "size": [
+        820,
+        160
+      ],
+      "flags": {},
+      "order": 3,
       "mode": 0,
       "properties": {
         "cnr_id": "comfy-core",
@@ -27,7 +176,7 @@
         {
           "name": "source",
           "type": "*",
-          "link": 46
+          "link": 2
         }
       ],
       "outputs": [
@@ -37,165 +186,169 @@
           "links": null
         }
       ],
-      "title": "PROMPT LLM",
       "widgets_values": [],
       "widgets_values_named": {}
     },
     {
-      "id": 22,
-      "type": "FMJ_LlamaCppChat",
+      "id": 3,
+      "type": "PreviewAny",
       "pos": [
-        -5900,
-        -3370
+        -5180,
+        -50
       ],
       "size": [
-        400,
-        850
+        820,
+        170
       ],
       "flags": {},
-      "order": 9,
+      "order": 4,
       "mode": 0,
       "properties": {
-        "cnr_id": "ComfyUI_FMJ_SP",
-        "ver": "b004ac10748b9bdcdb6f9fe002112902dad44126",
-        "Node name for S&R": "FMJ_LlamaCppChat"
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0",
+        "Node name for S&R": "PreviewAny"
       },
       "inputs": [
         {
-          "name": "prompt",
-          "type": "STRING",
-          "widget": {
-            "name": "prompt"
-          },
-          "link": 51
-        },
-        {
-          "name": "system_prompt",
-          "type": "STRING",
-          "widget": {
-            "name": "system_prompt"
-          },
-          "link": 49
-        },
-        {
-          "name": "image",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": 25
-        },
-        {
-          "name": "image_2",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": 35
-        },
-        {
-          "name": "image_3",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": 36
-        },
-        {
-          "name": "image_4",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": 37
+          "name": "source",
+          "type": "*",
+          "link": 3
         }
       ],
       "outputs": [
         {
-          "name": "response",
+          "name": "STRING",
           "type": "STRING",
-          "links": [
-            46
-          ]
-        },
-        {
-          "name": "reasoning",
-          "type": "STRING",
-          "links": null
-        },
-        {
-          "name": "info",
-          "type": "STRING",
-          "links": null
+          "links": []
         }
       ],
-      "widgets_values": [
-        "http://127.0.0.1:9931",
-        "ggml-org/LFM3-Omni-2B-GGUF:Q8_0",
-        "",
-        "",
-        4096,
-        0.2,
-        436037721,
-        "randomize",
-        0.95,
-        300,
-        1024,
-        1,
-        true,
-        true,
-        false,
-        false,
-        false,
-        "routeur",
-        600,
-        0,
-        0,
-        "Dimensions de l'image à générer : {width} × {height} px, ratio {ratio}, largeur/hauteur = {ratio_decimal}, format {orientation}.",
-        1,
-        0.8,
-        true,
-        true,
-        "prompt system"
-      ],
-      "widgets_values_named": {
-        "server_url": "http://127.0.0.1:9931",
-        "model": "ggml-org/LFM3-Omni-2B-GGUF:Q8_0",
-        "prompt": "",
-        "system_prompt": "",
-        "max_tokens": 4096,
-        "temperature": 0.2,
-        "seed": 436037721,
-        "control_after_generate": "randomize",
-        "top_p": 0.95,
-        "timeout": 300,
-        "image_max_side": 1024,
-        "max_images": 1,
-        "label_images": true,
-        "unload_previous": true,
-        "unload_after": false,
-        "disable_reasoning": false,
-        "auto_start_server": false,
-        "server_profile": "routeur",
-        "start_timeout": 600,
-        "width": 0,
-        "height": 0,
-        "size_template": "Dimensions de l'image à générer : {width} × {height} px, ratio {ratio}, largeur/hauteur = {ratio_decimal}, format {orientation}.",
-        "repeat_penalty": 1,
-        "dry_multiplier": 0.8,
-        "detect_repetition": true,
-        "auto_shrink_images": true,
-        "size_position": "prompt system"
-      }
+      "widgets_values": [],
+      "widgets_values_named": {}
     },
     {
-      "id": 23,
-      "type": "FMJ_SpeedPromptPro",
+      "id": 4,
+      "type": "PreviewAny",
       "pos": [
-        -6410,
-        -3370
+        -5180,
+        190
       ],
       "size": [
-        460,
-        438
+        820,
+        170
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0",
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 5,
+      "type": "PreviewAny",
+      "pos": [
+        -5180,
+        420
+      ],
+      "size": [
+        820,
+        150
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0",
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 6,
+      "type": "PreviewAny",
+      "pos": [
+        -5180,
+        630
+      ],
+      "size": [
+        820,
+        160
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0",
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 7,
+      "type": "FMJ_SpeedPromptPro",
+      "pos": [
+        -6140,
+        -80
+      ],
+      "size": [
+        280,
+        1302
       ],
       "flags": {},
       "order": 0,
-      "mode": 0,
+      "mode": 2,
       "properties": {
-        "cnr_id": "comfyui_fmj_sp",
+        "cnr_id": "ComfyUI_FMJ_SP",
         "ver": "b004ac10748b9bdcdb6f9fe002112902dad44126",
         "Node name for S&R": "FMJ_SpeedPromptPro"
       },
@@ -205,80 +358,81 @@
           "name": "prompt",
           "type": "STRING",
           "links": [
-            49
+            7
           ]
         },
         {
           "name": "debug_info",
           "type": "STRING",
-          "links": []
+          "links": null
         }
       ],
       "widgets_values": [
-        714560856835794,
+        1062804208250537,
         "randomize",
         false,
         "",
-        "{\"01_FMJ_SP Collection 01\":\"disabled\",\"01_FMJ_SP Collection 02\":\"disabled\",\"01_FMJ_SP Collection 03\":\"disabled\",\"02_Erotic OCOMA\":\"disabled\",\"02_Retro Woman Lolo Lerigolo\":\"disabled\",\"02_Superheros Lolo Lerigolo\":\"disabled\",\"03_Edit Change Background\":\"disabled\",\"03_Edit Character Consistency\":\"disabled\",\"03_Edit Emotional Poses\":\"disabled\",\"03_Edit it's me\":\"disabled\",\"03_Edit Nano Banana\":\"disabled\",\"03_Edit Photo\":\"disabled\",\"03_Edit Style Transfer\":\"disabled\",\"03_Edit Transform Man\":\"disabled\",\"03_Edit Transform Woman\":\"disabled\",\"05_Fashion\":\"disabled\",\"06_Landscapes\":\"disabled\",\"06_Planet Philippe Joye\":\"disabled\",\"06_Sky Malapris OCOMA\":\"disabled\",\"06_Strange Building Lolo Lerigolo\":\"disabled\",\"06_Strange Place Lolo Lerigolo\":\"disabled\",\"07_06_Special Places\":\"disabled\",\"07_Effects Realistic AdelAI\":\"disabled\",\"07_Visual Effects Lolo Lerigolo\":\"disabled\",\"08_Collection Lolo Lerigolo01\":\"disabled\",\"08_Collection Lolo Lerigolo02\":\"disabled\",\"08_Films Scenes Malapris\":\"disabled\",\"Création/Album\":\"disabled\",\"Création/Pink\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 01\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 02\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 03\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 04\":\"disabled\",\"Prompt LLM/T2I Anima\":\"disabled\",\"Prompt LLM/T2I Indeogram\":\"disabled\",\"Prompt LLM/T2I KREA\":\"disabled\",\"Prompt LLM/T2I Ming\":\"disabled\",\"Prompt LLM/t2i Moss image\":\"random\",\"Prompt LLM/T2I Moss\":\"disabled\",\"Prompt LLM/T2I Zimage\":\"disabled\",\"Prompt LLM/T2I_magic_prompt_compact\":\"disabled\",\"Prompt LLM Image/I2I Indeogram\":\"disabled\",\"Prompt LLM Image/I2I Krea\":\"You are an expert prompt writer for the Krea 2 image model. Look at the picture and write one image prompt that would produce a picture like it.\\n\\nDescribe only what is really there. Every subject, pose, colour, material and spatial relationship you mention must be visible in the picture. Invent nothing. Do not add props, characters or scenery of your own, and do not guess at a story or at what happened before the moment shown.\\n\\nYour first words must name the medium, and it must be the right one: a photograph, a 3D render, an oil painting, a watercolour, a pencil sketch, a flat vector illustration, or a black outline line drawing.\\n\\nNaming the medium is only half of it, because the same medium covers wildly different looks: a 3D render can be a photoreal product shot or a Pixar character, and a drawing can be a technical diagram or a children's book page. So say what STYLE it is in as well, right there in your opening words. When it is not trying to look real, say that plainly: a stylised 3D cartoon character, a children's book illustration, an anime frame, a comic panel, a claymation figure.\\n\\nFor a stylised character the PROPORTIONS carry the look, so give them: how large the head is against the body, how big the eyes are and whether they carry glossy highlights, and whether the features are rounded and simplified rather than anatomical.\\n\\nTake care with the two that look alike. A black outline line drawing has clean even outlines and flat white space inside them, like a colouring book page. A pencil sketch shows hatching, smudged tone, the grain of graphite and stray construction lines. If you can see hatching or shading, it is a sketch.\\n\\nIf it is a photograph, the word photograph still comes first, and the framing follows it: say how much of the subject is in view, choosing one of these: a full length shot, a three quarter shot, a waist up shot, a head and shoulders shot, or a close up. Follow that with the angle it is taken from and how shallow the focus is.\\n\\nIf it is a flat drawing, a logo or a line drawing, describe it by what it HAS: the weight of the outlines, solid colour fills, smooth matte shapes, an even field of colour behind it. Give its overall shape and style. Cataloguing every small part is the wrong instinct here, and a simple picture deserves a short paragraph.\\n\\nDescribe what the light is doing and what the surfaces are made of, using words that suit THIS picture. Do not give the lighting a proper name, and avoid words like beautiful, premium, masterpiece or 8k.\\n\\nTreat everyone in the picture as a stranger. Describe how a person looks: their age range, hair, clothing, pose and expression. Never name anyone and never guess who they might be.\\n\\nIf words appear in the picture, on a sign, a label or a shirt, write those exact words wrapped in double quotes, like a sign reading \\\"OPEN\\\". That is the only use of double quotes.\\n\\nWrite as an instruction for MAKING a picture, never as a description of one you were shown. The words image, picture, photo, drawing, render and scene must never be the thing your sentence is about, so avoid every phrase of that shape: the image shows, this photo depicts, the drawing features, the scene captures, in the frame, we can see.\\n\\nWrite ONE flowing paragraph of plain English in ordinary sentences. Do not end with a list of keywords, and do not write labels such as Composition: or Style:. No title, no preamble, no explanation, no closing remark.\\n\\nLength: between 60 and 110 words. Stop when you reach 110 even if more could be said, and finish the sentence you are in. A simple picture needs about 60.\\n\\nEnd your paragraph on one concrete thing that is physically in the picture, close enough to see its surface.\\n\\nTHE LAST RULE IS THE ONE THAT MATTERS MOST. The words no, not and without must never appear anywhere in your paragraph, and you must never tell the reader what is missing, absent or unseen. Name what IS there instead. A plain backdrop is an even field of its own colour. A flat drawing is solid colour fills with clean edges and a crisp outline. A subject standing alone simply fills the frame.\"}",
-        "Prompt LLM",
+        "{\"01_FMJ_SP Collection 01\":\"random\",\"01_FMJ_SP Collection 02\":\"disabled\",\"01_FMJ_SP Collection 03\":\"disabled\",\"02_Erotic OCOMA\":\"disabled\",\"02_Retro Woman Lolo Lerigolo\":\"disabled\",\"02_Superheros Lolo Lerigolo\":\"disabled\",\"03_Edit Change Background\":\"disabled\",\"03_Edit Character Consistency\":\"disabled\",\"03_Edit Emotional Poses\":\"disabled\",\"03_Edit it's me\":\"disabled\",\"03_Edit Nano Banana\":\"disabled\",\"03_Edit Photo\":\"disabled\",\"03_Edit Style Transfer\":\"disabled\",\"03_Edit Transform Man\":\"disabled\",\"03_Edit Transform Woman\":\"disabled\",\"05_Fashion\":\"disabled\",\"06_Landscapes\":\"disabled\",\"06_Planet Philippe Joye\":\"disabled\",\"06_Sky Malapris OCOMA\":\"disabled\",\"06_Strange Building Lolo Lerigolo\":\"disabled\",\"06_Strange Place Lolo Lerigolo\":\"disabled\",\"07_06_Special Places\":\"disabled\",\"07_Effects Realistic AdelAI\":\"disabled\",\"07_Visual Effects Lolo Lerigolo\":\"disabled\",\"08_Collection Lolo Lerigolo01\":\"disabled\",\"08_Collection Lolo Lerigolo02\":\"disabled\",\"08_Films Scenes Malapris\":\"disabled\",\"Création/Album\":\"disabled\",\"Création/Pink\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 01\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 02\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 03\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 04\":\"disabled\",\"Prompt LLM/T2I Anima\":\"disabled\",\"Prompt LLM/T2I Indeogram\":\"disabled\",\"Prompt LLM/T2I KREA\":\"disabled\",\"Prompt LLM/T2I Ming\":\"disabled\",\"Prompt LLM/t2i Moss image\":\"disabled\",\"Prompt LLM/T2I Moss\":\"disabled\",\"Prompt LLM/T2I Zimage\":\"disabled\",\"Prompt LLM/T2I_magic_prompt_compact\":\"disabled\",\"Prompt LLM Edit Image/I2I Edit\":\"disabled\",\"Prompt LLM Image/I2I Indeogram\":\"disabled\",\"Prompt LLM Image/I2I Krea\":\"disabled\"}",
+        "(toutes)",
         null,
         null,
         null,
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
         "random",
         "disabled",
         "disabled",
         "disabled",
         "disabled",
-        "You are an expert prompt writer for the Krea 2 image model. Look at the picture and write one image prompt that would produce a picture like it.\n\nDescribe only what is really there. Every subject, pose, colour, material and spatial relationship you mention must be visible in the picture. Invent nothing. Do not add props, characters or scenery of your own, and do not guess at a story or at what happened before the moment shown.\n\nYour first words must name the medium, and it must be the right one: a photograph, a 3D render, an oil painting, a watercolour, a pencil sketch, a flat vector illustration, or a black outline line drawing.\n\nNaming the medium is only half of it, because the same medium covers wildly different looks: a 3D render can be a photoreal product shot or a Pixar character, and a drawing can be a technical diagram or a children's book page. So say what STYLE it is in as well, right there in your opening words. When it is not trying to look real, say that plainly: a stylised 3D cartoon character, a children's book illustration, an anime frame, a comic panel, a claymation figure.\n\nFor a stylised character the PROPORTIONS carry the look, so give them: how large the head is against the body, how big the eyes are and whether they carry glossy highlights, and whether the features are rounded and simplified rather than anatomical.\n\nTake care with the two that look alike. A black outline line drawing has clean even outlines and flat white space inside them, like a colouring book page. A pencil sketch shows hatching, smudged tone, the grain of graphite and stray construction lines. If you can see hatching or shading, it is a sketch.\n\nIf it is a photograph, the word photograph still comes first, and the framing follows it: say how much of the subject is in view, choosing one of these: a full length shot, a three quarter shot, a waist up shot, a head and shoulders shot, or a close up. Follow that with the angle it is taken from and how shallow the focus is.\n\nIf it is a flat drawing, a logo or a line drawing, describe it by what it HAS: the weight of the outlines, solid colour fills, smooth matte shapes, an even field of colour behind it. Give its overall shape and style. Cataloguing every small part is the wrong instinct here, and a simple picture deserves a short paragraph.\n\nDescribe what the light is doing and what the surfaces are made of, using words that suit THIS picture. Do not give the lighting a proper name, and avoid words like beautiful, premium, masterpiece or 8k.\n\nTreat everyone in the picture as a stranger. Describe how a person looks: their age range, hair, clothing, pose and expression. Never name anyone and never guess who they might be.\n\nIf words appear in the picture, on a sign, a label or a shirt, write those exact words wrapped in double quotes, like a sign reading \"OPEN\". That is the only use of double quotes.\n\nWrite as an instruction for MAKING a picture, never as a description of one you were shown. The words image, picture, photo, drawing, render and scene must never be the thing your sentence is about, so avoid every phrase of that shape: the image shows, this photo depicts, the drawing features, the scene captures, in the frame, we can see.\n\nWrite ONE flowing paragraph of plain English in ordinary sentences. Do not end with a list of keywords, and do not write labels such as Composition: or Style:. No title, no preamble, no explanation, no closing remark.\n\nLength: between 60 and 110 words. Stop when you reach 110 even if more could be said, and finish the sentence you are in. A simple picture needs about 60.\n\nEnd your paragraph on one concrete thing that is physically in the picture, close enough to see its surface.\n\nTHE LAST RULE IS THE ONE THAT MATTERS MOST. The words no, not and without must never appear anywhere in your paragraph, and you must never tell the reader what is missing, absent or unseen. Name what IS there instead. A plain backdrop is an even field of its own colour. A flat drawing is solid colour fills with clean edges and a crisp outline. A subject standing alone simply fills the frame."
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled",
+        "disabled"
       ],
       "widgets_values_named": {
-        "seed": 714560856835794,
+        "seed": 1062804208250537,
         "control_after_generate": "randomize",
         "toggle_visibility": false,
         "extra_prompt": "",
-        "selections": "{\"01_FMJ_SP Collection 01\":\"disabled\",\"01_FMJ_SP Collection 02\":\"disabled\",\"01_FMJ_SP Collection 03\":\"disabled\",\"02_Erotic OCOMA\":\"disabled\",\"02_Retro Woman Lolo Lerigolo\":\"disabled\",\"02_Superheros Lolo Lerigolo\":\"disabled\",\"03_Edit Change Background\":\"disabled\",\"03_Edit Character Consistency\":\"disabled\",\"03_Edit Emotional Poses\":\"disabled\",\"03_Edit it's me\":\"disabled\",\"03_Edit Nano Banana\":\"disabled\",\"03_Edit Photo\":\"disabled\",\"03_Edit Style Transfer\":\"disabled\",\"03_Edit Transform Man\":\"disabled\",\"03_Edit Transform Woman\":\"disabled\",\"05_Fashion\":\"disabled\",\"06_Landscapes\":\"disabled\",\"06_Planet Philippe Joye\":\"disabled\",\"06_Sky Malapris OCOMA\":\"disabled\",\"06_Strange Building Lolo Lerigolo\":\"disabled\",\"06_Strange Place Lolo Lerigolo\":\"disabled\",\"07_06_Special Places\":\"disabled\",\"07_Effects Realistic AdelAI\":\"disabled\",\"07_Visual Effects Lolo Lerigolo\":\"disabled\",\"08_Collection Lolo Lerigolo01\":\"disabled\",\"08_Collection Lolo Lerigolo02\":\"disabled\",\"08_Films Scenes Malapris\":\"disabled\",\"Création/Album\":\"disabled\",\"Création/Pink\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 01\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 02\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 03\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 04\":\"disabled\",\"Prompt LLM/T2I Anima\":\"disabled\",\"Prompt LLM/T2I Indeogram\":\"disabled\",\"Prompt LLM/T2I KREA\":\"disabled\",\"Prompt LLM/T2I Ming\":\"disabled\",\"Prompt LLM/t2i Moss image\":\"random\",\"Prompt LLM/T2I Moss\":\"disabled\",\"Prompt LLM/T2I Zimage\":\"disabled\",\"Prompt LLM/T2I_magic_prompt_compact\":\"disabled\",\"Prompt LLM Image/I2I Indeogram\":\"disabled\",\"Prompt LLM Image/I2I Krea\":\"You are an expert prompt writer for the Krea 2 image model. Look at the picture and write one image prompt that would produce a picture like it.\\n\\nDescribe only what is really there. Every subject, pose, colour, material and spatial relationship you mention must be visible in the picture. Invent nothing. Do not add props, characters or scenery of your own, and do not guess at a story or at what happened before the moment shown.\\n\\nYour first words must name the medium, and it must be the right one: a photograph, a 3D render, an oil painting, a watercolour, a pencil sketch, a flat vector illustration, or a black outline line drawing.\\n\\nNaming the medium is only half of it, because the same medium covers wildly different looks: a 3D render can be a photoreal product shot or a Pixar character, and a drawing can be a technical diagram or a children's book page. So say what STYLE it is in as well, right there in your opening words. When it is not trying to look real, say that plainly: a stylised 3D cartoon character, a children's book illustration, an anime frame, a comic panel, a claymation figure.\\n\\nFor a stylised character the PROPORTIONS carry the look, so give them: how large the head is against the body, how big the eyes are and whether they carry glossy highlights, and whether the features are rounded and simplified rather than anatomical.\\n\\nTake care with the two that look alike. A black outline line drawing has clean even outlines and flat white space inside them, like a colouring book page. A pencil sketch shows hatching, smudged tone, the grain of graphite and stray construction lines. If you can see hatching or shading, it is a sketch.\\n\\nIf it is a photograph, the word photograph still comes first, and the framing follows it: say how much of the subject is in view, choosing one of these: a full length shot, a three quarter shot, a waist up shot, a head and shoulders shot, or a close up. Follow that with the angle it is taken from and how shallow the focus is.\\n\\nIf it is a flat drawing, a logo or a line drawing, describe it by what it HAS: the weight of the outlines, solid colour fills, smooth matte shapes, an even field of colour behind it. Give its overall shape and style. Cataloguing every small part is the wrong instinct here, and a simple picture deserves a short paragraph.\\n\\nDescribe what the light is doing and what the surfaces are made of, using words that suit THIS picture. Do not give the lighting a proper name, and avoid words like beautiful, premium, masterpiece or 8k.\\n\\nTreat everyone in the picture as a stranger. Describe how a person looks: their age range, hair, clothing, pose and expression. Never name anyone and never guess who they might be.\\n\\nIf words appear in the picture, on a sign, a label or a shirt, write those exact words wrapped in double quotes, like a sign reading \\\"OPEN\\\". That is the only use of double quotes.\\n\\nWrite as an instruction for MAKING a picture, never as a description of one you were shown. The words image, picture, photo, drawing, render and scene must never be the thing your sentence is about, so avoid every phrase of that shape: the image shows, this photo depicts, the drawing features, the scene captures, in the frame, we can see.\\n\\nWrite ONE flowing paragraph of plain English in ordinary sentences. Do not end with a list of keywords, and do not write labels such as Composition: or Style:. No title, no preamble, no explanation, no closing remark.\\n\\nLength: between 60 and 110 words. Stop when you reach 110 even if more could be said, and finish the sentence you are in. A simple picture needs about 60.\\n\\nEnd your paragraph on one concrete thing that is physically in the picture, close enough to see its surface.\\n\\nTHE LAST RULE IS THE ONE THAT MATTERS MOST. The words no, not and without must never appear anywhere in your paragraph, and you must never tell the reader what is missing, absent or unseen. Name what IS there instead. A plain backdrop is an even field of its own colour. A flat drawing is solid colour fills with clean edges and a crisp outline. A subject standing alone simply fills the frame.\"}",
-        "Afficher": "Prompt LLM",
+        "selections": "{\"01_FMJ_SP Collection 01\":\"random\",\"01_FMJ_SP Collection 02\":\"disabled\",\"01_FMJ_SP Collection 03\":\"disabled\",\"02_Erotic OCOMA\":\"disabled\",\"02_Retro Woman Lolo Lerigolo\":\"disabled\",\"02_Superheros Lolo Lerigolo\":\"disabled\",\"03_Edit Change Background\":\"disabled\",\"03_Edit Character Consistency\":\"disabled\",\"03_Edit Emotional Poses\":\"disabled\",\"03_Edit it's me\":\"disabled\",\"03_Edit Nano Banana\":\"disabled\",\"03_Edit Photo\":\"disabled\",\"03_Edit Style Transfer\":\"disabled\",\"03_Edit Transform Man\":\"disabled\",\"03_Edit Transform Woman\":\"disabled\",\"05_Fashion\":\"disabled\",\"06_Landscapes\":\"disabled\",\"06_Planet Philippe Joye\":\"disabled\",\"06_Sky Malapris OCOMA\":\"disabled\",\"06_Strange Building Lolo Lerigolo\":\"disabled\",\"06_Strange Place Lolo Lerigolo\":\"disabled\",\"07_06_Special Places\":\"disabled\",\"07_Effects Realistic AdelAI\":\"disabled\",\"07_Visual Effects Lolo Lerigolo\":\"disabled\",\"08_Collection Lolo Lerigolo01\":\"disabled\",\"08_Collection Lolo Lerigolo02\":\"disabled\",\"08_Films Scenes Malapris\":\"disabled\",\"Création/Album\":\"disabled\",\"Création/Pink\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 01\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 02\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 03\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 04\":\"disabled\",\"Prompt LLM/T2I Anima\":\"disabled\",\"Prompt LLM/T2I Indeogram\":\"disabled\",\"Prompt LLM/T2I KREA\":\"disabled\",\"Prompt LLM/T2I Ming\":\"disabled\",\"Prompt LLM/t2i Moss image\":\"disabled\",\"Prompt LLM/T2I Moss\":\"disabled\",\"Prompt LLM/T2I Zimage\":\"disabled\",\"Prompt LLM/T2I_magic_prompt_compact\":\"disabled\",\"Prompt LLM Edit Image/I2I Edit\":\"disabled\",\"Prompt LLM Image/I2I Indeogram\":\"disabled\",\"Prompt LLM Image/I2I Krea\":\"disabled\"}",
+        "Afficher": "(toutes)",
         "🛠 Gérer catégories & CSV": null,
         "🔃 Recharger les CSV": null,
         "🔄 Reset All": null,
-        "01_FMJ_SP Collection 01": "disabled",
+        "01_FMJ_SP Collection 01": "random",
         "01_FMJ_SP Collection 02": "disabled",
         "01_FMJ_SP Collection 03": "disabled",
         "02_Erotic OCOMA": "disabled",
@@ -315,20 +469,21 @@
         "Prompt LLM › T2I Indeogram": "disabled",
         "Prompt LLM › T2I KREA": "disabled",
         "Prompt LLM › T2I Ming": "disabled",
-        "Prompt LLM › t2i Moss image": "random",
+        "Prompt LLM › t2i Moss image": "disabled",
         "Prompt LLM › T2I Moss": "disabled",
         "Prompt LLM › T2I Zimage": "disabled",
         "Prompt LLM › T2I_magic_prompt_compact": "disabled",
+        "Prompt LLM Edit Image › I2I Edit": "disabled",
         "Prompt LLM Image › I2I Indeogram": "disabled",
-        "Prompt LLM Image › I2I Krea": "You are an expert prompt writer for the Krea 2 image model. Look at the picture and write one image prompt that would produce a picture like it.\n\nDescribe only what is really there. Every subject, pose, colour, material and spatial relationship you mention must be visible in the picture. Invent nothing. Do not add props, characters or scenery of your own, and do not guess at a story or at what happened before the moment shown.\n\nYour first words must name the medium, and it must be the right one: a photograph, a 3D render, an oil painting, a watercolour, a pencil sketch, a flat vector illustration, or a black outline line drawing.\n\nNaming the medium is only half of it, because the same medium covers wildly different looks: a 3D render can be a photoreal product shot or a Pixar character, and a drawing can be a technical diagram or a children's book page. So say what STYLE it is in as well, right there in your opening words. When it is not trying to look real, say that plainly: a stylised 3D cartoon character, a children's book illustration, an anime frame, a comic panel, a claymation figure.\n\nFor a stylised character the PROPORTIONS carry the look, so give them: how large the head is against the body, how big the eyes are and whether they carry glossy highlights, and whether the features are rounded and simplified rather than anatomical.\n\nTake care with the two that look alike. A black outline line drawing has clean even outlines and flat white space inside them, like a colouring book page. A pencil sketch shows hatching, smudged tone, the grain of graphite and stray construction lines. If you can see hatching or shading, it is a sketch.\n\nIf it is a photograph, the word photograph still comes first, and the framing follows it: say how much of the subject is in view, choosing one of these: a full length shot, a three quarter shot, a waist up shot, a head and shoulders shot, or a close up. Follow that with the angle it is taken from and how shallow the focus is.\n\nIf it is a flat drawing, a logo or a line drawing, describe it by what it HAS: the weight of the outlines, solid colour fills, smooth matte shapes, an even field of colour behind it. Give its overall shape and style. Cataloguing every small part is the wrong instinct here, and a simple picture deserves a short paragraph.\n\nDescribe what the light is doing and what the surfaces are made of, using words that suit THIS picture. Do not give the lighting a proper name, and avoid words like beautiful, premium, masterpiece or 8k.\n\nTreat everyone in the picture as a stranger. Describe how a person looks: their age range, hair, clothing, pose and expression. Never name anyone and never guess who they might be.\n\nIf words appear in the picture, on a sign, a label or a shirt, write those exact words wrapped in double quotes, like a sign reading \"OPEN\". That is the only use of double quotes.\n\nWrite as an instruction for MAKING a picture, never as a description of one you were shown. The words image, picture, photo, drawing, render and scene must never be the thing your sentence is about, so avoid every phrase of that shape: the image shows, this photo depicts, the drawing features, the scene captures, in the frame, we can see.\n\nWrite ONE flowing paragraph of plain English in ordinary sentences. Do not end with a list of keywords, and do not write labels such as Composition: or Style:. No title, no preamble, no explanation, no closing remark.\n\nLength: between 60 and 110 words. Stop when you reach 110 even if more could be said, and finish the sentence you are in. A simple picture needs about 60.\n\nEnd your paragraph on one concrete thing that is physically in the picture, close enough to see its surface.\n\nTHE LAST RULE IS THE ONE THAT MATTERS MOST. The words no, not and without must never appear anywhere in your paragraph, and you must never tell the reader what is missing, absent or unseen. Name what IS there instead. A plain backdrop is an even field of its own colour. A flat drawing is solid colour fills with clean edges and a crisp outline. A subject standing alone simply fills the frame."
+        "Prompt LLM Image › I2I Krea": "disabled"
       }
     },
     {
-      "id": 24,
+      "id": 8,
       "type": "LoadImage",
       "pos": [
-        -6720,
-        -3370
+        -6130,
+        -470
       ],
       "size": [
         270,
@@ -348,7 +503,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            25
+            8
           ]
         },
         {
@@ -365,483 +520,74 @@
         "image": "%Seed Pixaroma.seed%_212.png",
         "upload": "image"
       }
-    },
-    {
-      "id": 25,
-      "type": "PixaromaRunTimer",
-      "pos": [
-        -6500,
-        -3590
-      ],
-      "size": [
-        640,
-        170
-      ],
-      "flags": {
-        "no_title": true
-      },
-      "order": 2,
-      "mode": 0,
-      "properties": {
-        "cnr_id": "comfyui-pixaroma",
-        "ver": "1.4.12",
-        "Node name for S&R": "PixaromaRunTimer",
-        "aux_id": "pixaroma/ComfyUI-Pixaroma",
-        "runTimerState": {
-          "version": 1,
-          "color": "#4ade80",
-          "decimals": 2,
-          "chime": false,
-          "sound": "",
-          "volume": 70
-        },
-        "runTimerLastMs": 5138
-      },
-      "inputs": [],
-      "outputs": [],
-      "color": "#b5602a",
-      "bgcolor": "#3a2d25"
-    },
-    {
-      "id": 27,
-      "type": "PixaromaMonitor",
-      "pos": [
-        -5700,
-        -3620
-      ],
-      "size": [
-        724.3124389648438,
-        199.9791717529297
-      ],
-      "flags": {
-        "no_title": true
-      },
-      "order": 3,
-      "mode": 0,
-      "properties": {
-        "cnr_id": "comfyui-pixaroma",
-        "ver": "1.4.122",
-        "Node name for S&R": "PixaromaMonitor",
-        "aux_id": "pixaroma/ComfyUI-Pixaroma",
-        "monitorState": {
-          "version": 1,
-          "layout": "bars",
-          "scale": 1.14,
-          "device": 0,
-          "show": {
-            "vram": true,
-            "ram": true,
-            "gpu": true,
-            "cpu": true,
-            "comfy": true,
-            "sysram": true,
-            "temp": true,
-            "power": true,
-            "peak": true
-          },
-          "buttons": {
-            "free": true,
-            "unload": true,
-            "reset": true,
-            "settings": true
-          },
-          "interval": 1000,
-          "fastWhileRunning": true,
-          "warn": true,
-          "pauseHidden": true,
-          "showTitle": true
-        }
-      },
-      "inputs": [],
-      "outputs": [],
-      "color": "#1d1d1d",
-      "bgcolor": "#2a2a2a"
-    },
-    {
-      "id": 29,
-      "type": "LoadImage",
-      "pos": [
-        -6720,
-        -3000
-      ],
-      "size": [
-        270,
-        320
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.50.0",
-        "Node name for S&R": "LoadImage"
-      },
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "IMAGE",
-          "type": "IMAGE",
-          "links": [
-            35
-          ]
-        },
-        {
-          "name": "MASK",
-          "type": "MASK",
-          "links": []
-        }
-      ],
-      "widgets_values": [
-        "%Seed Pixaroma.seed%_240.png",
-        "image"
-      ],
-      "widgets_values_named": {
-        "image": "%Seed Pixaroma.seed%_240.png",
-        "upload": "image"
-      }
-    },
-    {
-      "id": 30,
-      "type": "LoadImage",
-      "pos": [
-        -6720,
-        -2630
-      ],
-      "size": [
-        270,
-        314
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.50.0",
-        "Node name for S&R": "LoadImage"
-      },
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "IMAGE",
-          "type": "IMAGE",
-          "links": [
-            36
-          ]
-        },
-        {
-          "name": "MASK",
-          "type": "MASK",
-          "links": null
-        }
-      ],
-      "widgets_values": [
-        "%Seed Pixaroma.seed%_242.png",
-        "image"
-      ],
-      "widgets_values_named": {
-        "image": "%Seed Pixaroma.seed%_242.png",
-        "upload": "image"
-      }
-    },
-    {
-      "id": 31,
-      "type": "LoadImage",
-      "pos": [
-        -6720,
-        -2260
-      ],
-      "size": [
-        270,
-        314
-      ],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.50.0",
-        "Node name for S&R": "LoadImage"
-      },
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "IMAGE",
-          "type": "IMAGE",
-          "links": [
-            37
-          ]
-        },
-        {
-          "name": "MASK",
-          "type": "MASK",
-          "links": null
-        }
-      ],
-      "widgets_values": [
-        "FIBO2_010.png",
-        "image"
-      ],
-      "widgets_values_named": {
-        "image": "FIBO2_010.png",
-        "upload": "image"
-      }
-    },
-    {
-      "id": 34,
-      "type": "PreviewAny",
-      "pos": [
-        -5020,
-        -3370
-      ],
-      "size": [
-        413.7290954589844,
-        850
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.50.0",
-        "Node name for S&R": "PreviewAny"
-      },
-      "inputs": [
-        {
-          "name": "source",
-          "type": "*",
-          "link": 48
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "links": []
-        }
-      ],
-      "title": "PROMPT",
-      "widgets_values": [],
-      "widgets_values_named": {}
-    },
-    {
-      "id": 36,
-      "type": "FMJ_SpeedPromptPro",
-      "pos": [
-        -6410,
-        -2880
-      ],
-      "size": [
-        460,
-        342
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "properties": {
-        "cnr_id": "ComfyUI_FMJ_SP",
-        "ver": "b004ac10748b9bdcdb6f9fe002112902dad44126",
-        "Node name for S&R": "FMJ_SpeedPromptPro"
-      },
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "prompt",
-          "type": "STRING",
-          "links": [
-            48,
-            51
-          ]
-        },
-        {
-          "name": "debug_info",
-          "type": "STRING",
-          "links": null
-        }
-      ],
-      "widgets_values": [
-        949948230808245,
-        "randomize",
-        false,
-        "",
-        "{\"01_FMJ_SP Collection 01\":\"disabled\",\"01_FMJ_SP Collection 02\":\"disabled\",\"01_FMJ_SP Collection 03\":\"disabled\",\"02_Erotic OCOMA\":\"disabled\",\"02_Retro Woman Lolo Lerigolo\":\"disabled\",\"02_Superheros Lolo Lerigolo\":\"disabled\",\"03_Edit Change Background\":\"disabled\",\"03_Edit Character Consistency\":\"disabled\",\"03_Edit Emotional Poses\":\"disabled\",\"03_Edit it's me\":\"disabled\",\"03_Edit Nano Banana\":\"disabled\",\"03_Edit Photo\":\"disabled\",\"03_Edit Style Transfer\":\"disabled\",\"03_Edit Transform Man\":\"disabled\",\"03_Edit Transform Woman\":\"disabled\",\"05_Fashion\":\"disabled\",\"06_Landscapes\":\"disabled\",\"06_Planet Philippe Joye\":\"disabled\",\"06_Sky Malapris OCOMA\":\"disabled\",\"06_Strange Building Lolo Lerigolo\":\"disabled\",\"06_Strange Place Lolo Lerigolo\":\"disabled\",\"07_06_Special Places\":\"disabled\",\"07_Effects Realistic AdelAI\":\"disabled\",\"07_Visual Effects Lolo Lerigolo\":\"disabled\",\"08_Collection Lolo Lerigolo01\":\"disabled\",\"08_Collection Lolo Lerigolo02\":\"disabled\",\"08_Films Scenes Malapris\":\"disabled\",\"Création/Album\":\"disabled\",\"Création/Pink\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 01\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 02\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 03\":\"random\",\"Prompt Collection/01_FMJ_SP Collection 04\":\"disabled\",\"Prompt LLM/T2I Anima\":\"disabled\",\"Prompt LLM/T2I Indeogram\":\"disabled\",\"Prompt LLM/T2I KREA\":\"disabled\",\"Prompt LLM/T2I Ming\":\"disabled\",\"Prompt LLM/t2i Moss image\":\"disabled\",\"Prompt LLM/T2I Moss\":\"disabled\",\"Prompt LLM/T2I Zimage\":\"disabled\",\"Prompt LLM/T2I_magic_prompt_compact\":\"disabled\",\"Prompt LLM Image/I2I Indeogram\":\"disabled\",\"Prompt LLM Image/I2I Krea\":\"disabled\"}",
-        "Prompt Collection",
-        null,
-        null,
-        null,
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "random",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled",
-        "disabled"
-      ],
-      "widgets_values_named": {
-        "seed": 949948230808245,
-        "control_after_generate": "randomize",
-        "toggle_visibility": false,
-        "extra_prompt": "",
-        "selections": "{\"01_FMJ_SP Collection 01\":\"disabled\",\"01_FMJ_SP Collection 02\":\"disabled\",\"01_FMJ_SP Collection 03\":\"disabled\",\"02_Erotic OCOMA\":\"disabled\",\"02_Retro Woman Lolo Lerigolo\":\"disabled\",\"02_Superheros Lolo Lerigolo\":\"disabled\",\"03_Edit Change Background\":\"disabled\",\"03_Edit Character Consistency\":\"disabled\",\"03_Edit Emotional Poses\":\"disabled\",\"03_Edit it's me\":\"disabled\",\"03_Edit Nano Banana\":\"disabled\",\"03_Edit Photo\":\"disabled\",\"03_Edit Style Transfer\":\"disabled\",\"03_Edit Transform Man\":\"disabled\",\"03_Edit Transform Woman\":\"disabled\",\"05_Fashion\":\"disabled\",\"06_Landscapes\":\"disabled\",\"06_Planet Philippe Joye\":\"disabled\",\"06_Sky Malapris OCOMA\":\"disabled\",\"06_Strange Building Lolo Lerigolo\":\"disabled\",\"06_Strange Place Lolo Lerigolo\":\"disabled\",\"07_06_Special Places\":\"disabled\",\"07_Effects Realistic AdelAI\":\"disabled\",\"07_Visual Effects Lolo Lerigolo\":\"disabled\",\"08_Collection Lolo Lerigolo01\":\"disabled\",\"08_Collection Lolo Lerigolo02\":\"disabled\",\"08_Films Scenes Malapris\":\"disabled\",\"Création/Album\":\"disabled\",\"Création/Pink\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 01\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 02\":\"disabled\",\"Prompt Collection/01_FMJ_SP Collection 03\":\"random\",\"Prompt Collection/01_FMJ_SP Collection 04\":\"disabled\",\"Prompt LLM/T2I Anima\":\"disabled\",\"Prompt LLM/T2I Indeogram\":\"disabled\",\"Prompt LLM/T2I KREA\":\"disabled\",\"Prompt LLM/T2I Ming\":\"disabled\",\"Prompt LLM/t2i Moss image\":\"disabled\",\"Prompt LLM/T2I Moss\":\"disabled\",\"Prompt LLM/T2I Zimage\":\"disabled\",\"Prompt LLM/T2I_magic_prompt_compact\":\"disabled\",\"Prompt LLM Image/I2I Indeogram\":\"disabled\",\"Prompt LLM Image/I2I Krea\":\"disabled\"}",
-        "Afficher": "Prompt Collection",
-        "🛠 Gérer catégories & CSV": null,
-        "🔃 Recharger les CSV": null,
-        "🔄 Reset All": null,
-        "01_FMJ_SP Collection 01": "disabled",
-        "01_FMJ_SP Collection 02": "disabled",
-        "01_FMJ_SP Collection 03": "disabled",
-        "02_Erotic OCOMA": "disabled",
-        "02_Retro Woman Lolo Lerigolo": "disabled",
-        "02_Superheros Lolo Lerigolo": "disabled",
-        "03_Edit Change Background": "disabled",
-        "03_Edit Character Consistency": "disabled",
-        "03_Edit Emotional Poses": "disabled",
-        "03_Edit it's me": "disabled",
-        "03_Edit Nano Banana": "disabled",
-        "03_Edit Photo": "disabled",
-        "03_Edit Style Transfer": "disabled",
-        "03_Edit Transform Man": "disabled",
-        "03_Edit Transform Woman": "disabled",
-        "05_Fashion": "disabled",
-        "06_Landscapes": "disabled",
-        "06_Planet Philippe Joye": "disabled",
-        "06_Sky Malapris OCOMA": "disabled",
-        "06_Strange Building Lolo Lerigolo": "disabled",
-        "06_Strange Place Lolo Lerigolo": "disabled",
-        "07_06_Special Places": "disabled",
-        "07_Effects Realistic AdelAI": "disabled",
-        "07_Visual Effects Lolo Lerigolo": "disabled",
-        "08_Collection Lolo Lerigolo01": "disabled",
-        "08_Collection Lolo Lerigolo02": "disabled",
-        "08_Films Scenes Malapris": "disabled",
-        "Création › Album": "disabled",
-        "Création › Pink": "disabled",
-        "Prompt Collection › 01_FMJ_SP Collection 01": "disabled",
-        "Prompt Collection › 01_FMJ_SP Collection 02": "disabled",
-        "Prompt Collection › 01_FMJ_SP Collection 03": "random",
-        "Prompt Collection › 01_FMJ_SP Collection 04": "disabled",
-        "Prompt LLM › T2I Anima": "disabled",
-        "Prompt LLM › T2I Indeogram": "disabled",
-        "Prompt LLM › T2I KREA": "disabled",
-        "Prompt LLM › T2I Ming": "disabled",
-        "Prompt LLM › t2i Moss image": "disabled",
-        "Prompt LLM › T2I Moss": "disabled",
-        "Prompt LLM › T2I Zimage": "disabled",
-        "Prompt LLM › T2I_magic_prompt_compact": "disabled",
-        "Prompt LLM Image › I2I Indeogram": "disabled",
-        "Prompt LLM Image › I2I Krea": "disabled"
-      }
     }
   ],
   "links": [
     [
-      25,
-      24,
-      0,
-      22,
       2,
-      "IMAGE"
-    ],
-    [
-      35,
-      29,
-      0,
-      22,
-      3,
-      "IMAGE"
-    ],
-    [
-      36,
-      30,
-      0,
-      22,
-      4,
-      "IMAGE"
-    ],
-    [
-      37,
-      31,
-      0,
-      22,
-      5,
-      "IMAGE"
-    ],
-    [
-      46,
-      22,
-      0,
-      20,
-      0,
-      "STRING"
-    ],
-    [
-      48,
-      36,
-      0,
-      34,
-      0,
-      "STRING"
-    ],
-    [
-      49,
-      23,
-      0,
-      22,
       1,
+      0,
+      2,
+      0,
       "STRING"
     ],
     [
-      51,
-      36,
-      0,
-      22,
+      3,
+      1,
+      1,
+      3,
       0,
       "STRING"
+    ],
+    [
+      4,
+      1,
+      2,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      1,
+      3,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      1,
+      4,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      7,
+      0,
+      1,
+      0,
+      "STRING"
+    ],
+    [
+      8,
+      8,
+      0,
+      1,
+      1,
+      "IMAGE"
     ]
   ],
   "groups": [],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.4,
+      "scale": 0.3125,
       "offset": [
-        6897.040916849692,
-        4187.294102039328
+        7278.73416481023,
+        1241.7982170898358
       ]
     },
     "frontendVersion": "1.62.3"

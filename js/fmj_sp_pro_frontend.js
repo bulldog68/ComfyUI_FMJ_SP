@@ -8,7 +8,7 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
 const NODE_NAME = "FMJ_SpeedPromptPro";
-const LLM_NODE_NAME = "FMJ_LLMPrompt";
+const LLM_NODE_NAMES = ["FMJ_LLMPrompt", "FMJ_LLMStudio"];
 const MODES = ["disabled", "random", "increment", "decrement"];
 const ALL = "(toutes)";
 
@@ -38,7 +38,7 @@ function proNodes() {
 function refreshAllNodes(tree) {
     proNodes().forEach((n) => n.fmjRefresh?.(tree));
     // le node LLM n'a que des listes : ComfyUI sait les rafraîchir
-    if ((app.graph?._nodes || []).some((n) => n.comfyClass === LLM_NODE_NAME)) app.refreshComboInNodes?.();
+    if ((app.graph?._nodes || []).some((n) => LLM_NODE_NAMES.includes(n.comfyClass))) app.refreshComboInNodes?.();
 }
 
 /* ------------------------------------------------------------ DOM helper --- */
@@ -480,7 +480,7 @@ app.registerExtension({
     name: "FMJ.SP.Pro",
 
     async beforeRegisterNodeDef(nodeType, nodeData) {
-        if (nodeData.name === LLM_NODE_NAME) {
+        if (LLM_NODE_NAMES.includes(nodeData.name)) {
             const created = nodeType.prototype.onNodeCreated;
             nodeType.prototype.onNodeCreated = function () {
                 const result = created?.apply(this, arguments);
