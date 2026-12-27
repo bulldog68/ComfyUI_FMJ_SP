@@ -1,11 +1,12 @@
 # ComfyUI FMJ SP
 
-Deux nœuds pour ComfyUI, sans dépendance Python à installer :
+Trois nœuds pour ComfyUI, sans dépendance Python à installer :
 
 | Nœud | Catégorie | Rôle |
 |---|---|---|
 | ⚡ FMJ-Speed-Prompt Pro | `🌀FMJ` | Composer des prompts à partir de fichiers CSV |
 | 🦙 FMJ-llama.cpp Chat | `🌀FMJ/LLM` | Interroger un LLM local (llama.cpp), avec images |
+| ✨ FMJ-LLM-Studio | `🌀FMJ/LLM` | Interroger un LLM local (llama.cpp), avec images |
 
 *English summary at the end.*
 
