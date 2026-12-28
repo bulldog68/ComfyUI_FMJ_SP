@@ -35,6 +35,7 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
+import wave
 
 import numpy as np
 from PIL import Image
@@ -491,6 +492,22 @@ def _size_sentence(width, height, template):
         return DEFAULT_SIZE_TEMPLATE.format_map(info)   # gabarit invalide (accolade isolée...)
 
 
+def _audio_to_wav_b64(audio):
+    """AUDIO ComfyUI -> (WAV mono 16 bits en base64, message d'information)."""
+    rate = int(audio["sample_rate"])
+    samples = audio["waveform"][0].detach().cpu().float().numpy()  # (canaux, échantillons)
+    mono = samples.mean(axis=0)
+    if mono.size == 0:
+        return None, "⚠️ Audio vide : non envoyé."
+    buffer = _io.BytesIO()
+    with wave.open(buffer, "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(rate)
+        f.writeframes((mono.clip(-1.0, 1.0) * 32767).astype("<i2").tobytes())
+    return base64.b64encode(buffer.getvalue()).decode("ascii"), ""
+
+
 class LlamaCppChat(io.ComfyNode):
     @classmethod
     def define_schema(cls) -> io.Schema:
@@ -610,6 +627,12 @@ class LlamaCppChat(io.ComfyNode):
                                  label_off="Image et texte à égalité",
                                  tooltip="Avec une image, demande au modèle de suivre d'abord votre texte "
                                          "et de n'utiliser l'image que comme référence."),
+                io.Audio.Input("audio", optional=True,
+                               tooltip="Audio à écouter (modèle acceptant le son, avec son mmproj)."),
+                # en dernier pour ne pas décaler les valeurs des workflows enregistrés
+                io.Int.Input("top_k", default=40, min=0, max=1000, advanced=True,
+                             tooltip="Ne tire le mot suivant que parmi les k plus probables. "
+                                     "40 = valeur de llama.cpp, 0 = désactivé."),
             ],
             outputs=[
                 io.String.Output(display_name="response"),
@@ -633,7 +656,7 @@ class LlamaCppChat(io.ComfyNode):
                       repeat_penalty=1.0, dry_multiplier=0.8, detect_repetition=True,
                       disable_reasoning=False, auto_start_server=False,
                       server_profile=DEFAULT_PROFILE, start_timeout=600, image=None, image_2=None, image_3=None,
-                      image_4=None, prompt_priority=True) -> io.NodeOutput:
+                      image_4=None, prompt_priority=True, audio=None, top_k=40) -> io.NodeOutput:
         url = server_url.rstrip("/") + "/v1/chat/completions"
 
         # Dimensions de l'image à générer : phrase (avec le ratio calculé) ajoutée au prompt
@@ -652,11 +675,13 @@ class LlamaCppChat(io.ComfyNode):
                 frames.extend(img[i] for i in range(img.shape[0]))
         frames = frames[:max_images]
 
+        sound, audio_note = _audio_to_wav_b64(audio) if audio is not None else (None, "")
+
         def build_messages(side):
             msgs = []
             if system_text.strip():
                 msgs.append({"role": "system", "content": system_text})
-            if frames:
+            if frames or sound:
                 content = []
                 for n, frame in enumerate(frames, start=1):
                     if label_images and len(frames) > 1:
@@ -664,7 +689,10 @@ class LlamaCppChat(io.ComfyNode):
                     content.append({"type": "image_url",
                                     "image_url": {"url": _tensor_to_data_uri(frame, side)}})
                 # sans texte saisi, pas de consigne : l'image reste le sujet principal
-                note = _PRIORITY_NOTE if prompt_priority and prompt.strip() else ""
+                note = _PRIORITY_NOTE if frames and prompt_priority and prompt.strip() else ""
+                if sound:
+                    content.append({"type": "input_audio",
+                                    "input_audio": {"data": sound, "format": "wav"}})
                 content.append({"type": "text", "text": note + user_text})
                 msgs.append({"role": "user", "content": content})
             else:
@@ -681,6 +709,7 @@ class LlamaCppChat(io.ComfyNode):
             "max_tokens": max_tokens,
             "temperature": temperature,
             "top_p": top_p,
+            "top_k": top_k,
             "seed": seed,
             # En flux (SSE), une boucle de répétition peut être coupée dès qu'elle apparaît
             "stream": bool(detect_repetition),
@@ -692,7 +721,7 @@ class LlamaCppChat(io.ComfyNode):
         if model and model != AUTO_MODEL:
             payload["model"] = model
 
-        info = []
+        info = [audio_note] if audio_note else []
         server = server_url.rstrip("/")
         specific_model = bool(model) and model != AUTO_MODEL
 
@@ -769,6 +798,20 @@ class LlamaCppChat(io.ComfyNode):
                     else:
                         info.append(f"🖼️ Contexte du serveur insuffisant ({e.n_prompt} > {e.n_ctx} tokens) : "
                                     f"nouvel essai avec des images de {side_now} px max (essai {attempt}).")
+                    continue
+                except RuntimeError as e:
+                    # Modèle sans son ou sans vision : nouvel essai sans ce média, s'il reste un texte
+                    if sound and prompt.strip() and "audio input is not supported" in str(e):
+                        sound = None
+                        info.append("⚠️ AUDIO IGNORÉ : ce modèle n'écoute pas le son. Choisissez un "
+                                    "modèle audio (avec son mmproj).")
+                    elif frames and prompt.strip() and "image input is not supported" in str(e):
+                        info.append(f"⚠️ IMAGE IGNORÉE : ce modèle ne lit pas les images ({len(frames)} non "
+                                    "prise(s) en compte). Choisissez un modèle multimodal.")
+                        frames.clear()
+                    else:
+                        raise
+                    payload["messages"] = build_messages(side_now if frames else 0)
                     continue
 
                 # Boucle de répétition : on relance avec une anti-répétition plus forte

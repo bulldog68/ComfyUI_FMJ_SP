@@ -1,0 +1,1 @@
+"Transcribe the audio exactly. Write only the spoken words from the audio. Keep natural punctuation and capitalization. Do not summarize. Do not describe sounds. Do not explain. Do not add labels, timestamps, speaker names, or extra text. If a word is unclear, write [inaudible]. Output only the transcription."
